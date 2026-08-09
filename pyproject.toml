@@ -1,0 +1,11 @@
+# Python packaging for the tree-sitter-plsql bindings.
+#
+# Metadata and the C extension live in setup.py; this file only pins the
+# build backend so `pip install <repo-path>` works under PEP 517 isolation.
+# These files are consumed by codeTree's optional PL/SQL plugin:
+#     pip install /path/to/tree-sitter-plsql
+# Keep them committed — as untracked files they get wiped by checkouts.
+
+[build-system]
+requires = ["setuptools>=42", "wheel"]
+build-backend = "setuptools.build_meta"
