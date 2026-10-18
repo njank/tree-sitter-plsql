@@ -4,12 +4,13 @@ description = "plsql grammar for the tree-sitter parsing library"
 version = "0.0.1"
 keywords = ["incremental", "parsing", "plsql"]
 categories = ["parsing", "text-editors"]
-repository = "https://github.com/tree-sitter/tree-sitter-plsql"
+repository = "https://github.com/njank/tree-sitter-plsql"
 edition = "2018"
 license = "MIT"
 
 build = "bindings/rust/build.rs"
 include = [
+  "LICENSE",
   "bindings/rust/*",
   "grammar.js",
   "queries/*",

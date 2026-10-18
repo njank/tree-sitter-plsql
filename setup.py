@@ -28,6 +28,8 @@ setup(
     version="0.1.0",
     description="Oracle PL/SQL grammar for tree-sitter",
     long_description=__doc__,
+    license="MIT",
+    url="https://github.com/njank/tree-sitter-plsql",
     packages=["tree_sitter_plsql"],
     package_dir={"": "bindings/python"},
     ext_modules=[

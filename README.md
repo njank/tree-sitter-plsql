@@ -67,3 +67,8 @@ when it contains no `ERROR`/`MISSING` nodes.
 ## References
 
 - [Database PL/SQL Language Reference](https://docs.oracle.com/en/database/oracle/oracle-database/21/lnpls/index.html)
+
+## License
+
+MIT — see [LICENSE](LICENSE). This grammar started from
+[andreasmaierde/tree-sitter-plsql](https://github.com/andreasmaierde/tree-sitter-plsql).
