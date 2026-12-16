@@ -7,5 +7,6 @@
 # Keep them committed — as untracked files they get wiped by checkouts.
 
 [build-system]
-requires = ["setuptools>=42", "wheel"]
+# setuptools>=69 ships the Extension(depends=...) headers in the sdist.
+requires = ["setuptools>=69", "wheel"]
 build-backend = "setuptools.build_meta"

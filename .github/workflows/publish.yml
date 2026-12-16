@@ -1,0 +1,86 @@
+# Publishes tree-sitter-plsql to PyPI when a GitHub release is published.
+#
+# cibuildwheel builds one abi3 wheel per platform (valid for every CPython
+# >= 3.10), a second job builds the source package, and the last job uploads
+# everything through PyPI Trusted Publishing, so no API token is stored.
+#
+# One-time setup on pypi.org: Account > Publishing > add a pending GitHub
+# publisher with project tree-sitter-plsql, owner njank, repository
+# tree-sitter-plsql, workflow publish.yml and environment pypi.
+#
+# Actions tab > Publish to PyPI > Run workflow builds everything without
+# uploading, as a dry run.
+
+name: Publish to PyPI
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build_wheels:
+    name: Wheels on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - ubuntu-latest     # Linux x86_64 (manylinux and musllinux)
+          - ubuntu-24.04-arm  # Linux aarch64
+          - windows-latest    # Windows x64
+          - windows-11-arm    # Windows ARM64
+          - macos-15-intel    # macOS x86_64
+          - macos-latest      # macOS arm64
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pypa/cibuildwheel@v4.4.0
+        env:
+          # The wheel is abi3: one build with CPython 3.10 serves 3.10 and later.
+          CIBW_BUILD: cp310-*
+          # Skip 32-bit Windows.
+          CIBW_ARCHS_WINDOWS: auto64
+          CIBW_TEST_COMMAND: python -c "import tree_sitter_plsql; tree_sitter_plsql.language()"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: cibw-wheels-${{ matrix.os }}
+          path: wheelhouse/*.whl
+          if-no-files-found: error
+
+  build_sdist:
+    name: Source package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - run: pipx run build --sdist
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: cibw-sdist
+          path: dist/*.tar.gz
+          if-no-files-found: error
+
+  publish:
+    name: Upload to PyPI
+    needs: [build_wheels, build_sdist]
+    if: github.event_name == 'release'
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/tree-sitter-plsql
+    permissions:
+      id-token: write  # Trusted Publishing
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: cibw-*
+          path: dist
+          merge-multiple: true
+
+      - uses: pypa/gh-action-pypi-publish@release/v1

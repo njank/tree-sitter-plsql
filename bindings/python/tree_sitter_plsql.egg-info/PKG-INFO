@@ -1,0 +1,26 @@
+Metadata-Version: 2.4
+Name: tree-sitter-plsql
+Version: 0.1.0
+Summary: Oracle PL/SQL grammar for tree-sitter
+Requires-Python: >=3.9
+Dynamic: description
+Dynamic: requires-python
+Dynamic: summary
+
+Python bindings for tree-sitter-plsql.
+
+Builds one small C extension from the generated parser (src/parser.c),
+the external scanner (src/scanner.c) and a PyCapsule shim
+(bindings/python/tree_sitter_plsql/binding.c). The capsule is what
+tree_sitter.Language() accepts since py-tree-sitter 0.22:
+
+    import tree_sitter_plsql
+    from tree_sitter import Language
+    LANGUAGE = Language(tree_sitter_plsql.language())
+
+Install straight from the repo checkout:
+
+    pip install /path/to/tree-sitter-plsql
+
+(needs a C compiler: MSVC/Build Tools on Windows, gcc via
+`apt install build-essential python3-dev` on Debian/Ubuntu/WSL)
