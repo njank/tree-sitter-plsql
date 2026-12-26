@@ -1,0 +1,1828 @@
+================================================================================
+Number literals
+================================================================================
+
+begin
+  x := 1;
+  x := 1.5;
+  x := .5;
+  x := 1e30;
+  x := 1.5E-3;
+  x := 9.99E125;
+  x := 2f;
+  x := 2.5d;
+end;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plsql_block
+    (kw_begin)
+    (statement
+      (assignment_statement
+        left: (referenced_element
+          ref_name: (identifier))
+        right: (expression
+          (number))))
+    (statement
+      (assignment_statement
+        left: (referenced_element
+          ref_name: (identifier))
+        right: (expression
+          (float))))
+    (statement
+      (assignment_statement
+        left: (referenced_element
+          ref_name: (identifier))
+        right: (expression
+          (float))))
+    (statement
+      (assignment_statement
+        left: (referenced_element
+          ref_name: (identifier))
+        right: (expression
+          (float))))
+    (statement
+      (assignment_statement
+        left: (referenced_element
+          ref_name: (identifier))
+        right: (expression
+          (float))))
+    (statement
+      (assignment_statement
+        left: (referenced_element
+          ref_name: (identifier))
+        right: (expression
+          (float))))
+    (statement
+      (assignment_statement
+        left: (referenced_element
+          ref_name: (identifier))
+        right: (expression
+          (float))))
+    (statement
+      (assignment_statement
+        left: (referenced_element
+          ref_name: (identifier))
+        right: (expression
+          (float))))
+    (end_obj_named
+      (kw_end))))
+
+================================================================================
+A range is no decimal number
+================================================================================
+
+begin
+  for i in 1..10 loop
+    null;
+  end loop;
+end;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plsql_block
+    (kw_begin)
+    (statement
+      (for_loop_statement
+        (kw_for)
+        (iterator
+          name: (identifier)
+          (kw_in)
+          (expression
+            (number))
+          (expression
+            (number)))
+        (kw_loop)
+        (statement
+          (null_statement
+            (kw_null)))
+        (kw_end)
+        (kw_loop)))
+    (end_obj_named
+      (kw_end))))
+
+================================================================================
+String literals
+================================================================================
+
+begin
+  x := 'it''s';
+  x := '';
+  x := q'[it's]';
+  x := Q'{a}b'c}';
+  x := q'!it's!';
+  x := nq'<n>';
+  x := N'n';
+end;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plsql_block
+    (kw_begin)
+    (statement
+      (assignment_statement
+        left: (referenced_element
+          ref_name: (identifier))
+        right: (expression
+          (literal_string))))
+    (statement
+      (assignment_statement
+        left: (referenced_element
+          ref_name: (identifier))
+        right: (expression
+          (literal_string))))
+    (statement
+      (assignment_statement
+        left: (referenced_element
+          ref_name: (identifier))
+        right: (expression
+          (literal_string))))
+    (statement
+      (assignment_statement
+        left: (referenced_element
+          ref_name: (identifier))
+        right: (expression
+          (literal_string))))
+    (statement
+      (assignment_statement
+        left: (referenced_element
+          ref_name: (identifier))
+        right: (expression
+          (literal_string))))
+    (statement
+      (assignment_statement
+        left: (referenced_element
+          ref_name: (identifier))
+        right: (expression
+          (literal_string))))
+    (statement
+      (assignment_statement
+        left: (referenced_element
+          ref_name: (identifier))
+        right: (expression
+          (literal_string))))
+    (end_obj_named
+      (kw_end))))
+
+================================================================================
+Datetime and interval literals
+================================================================================
+
+begin
+  x := date '2024-02-29' + interval '1' day;
+  x := timestamp '2024-02-29 12:00:00' - interval '1-2' year to month;
+  x := interval '4 5:12:10.222' day to second(3);
+end;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plsql_block
+    (kw_begin)
+    (statement
+      (assignment_statement
+        left: (referenced_element
+          ref_name: (identifier))
+        right: (expression
+          (binary_expression
+            left: (datetime_literal
+              (kw_date)
+              (literal_string))
+            right: (interval_literal
+              (kw_interval)
+              (literal_string)
+              (kw_day))))))
+    (statement
+      (assignment_statement
+        left: (referenced_element
+          ref_name: (identifier))
+        right: (expression
+          (binary_expression
+            left: (datetime_literal
+              (kw_timestamp)
+              (literal_string))
+            right: (interval_literal
+              (kw_interval)
+              (literal_string)
+              (kw_year)
+              (kw_to)
+              (kw_month))))))
+    (statement
+      (assignment_statement
+        left: (referenced_element
+          ref_name: (identifier))
+        right: (expression
+          (interval_literal
+            (kw_interval)
+            (literal_string)
+            (kw_day)
+            (kw_to)
+            (kw_second)
+            (number)))))
+    (end_obj_named
+      (kw_end))))
+
+================================================================================
+Operator precedence
+:cst
+================================================================================
+
+begin
+  x := a + b * c ** 2;
+  x := -a ** 2;
+  x := a - b - c;
+  x := a || b + c;
+  x := not a = b and c or d;
+  x := a > 1 or b > 2 and c > 3;
+end;
+
+--------------------------------------------------------------------------------
+
+1:0  - 9:0    source_file
+1:0  - 8:4      plsql_block
+1:0  - 1:5        kw_begin `begin`
+2:2  - 2:22       statement
+2:2  - 2:21         assignment_statement
+2:2  - 2:3            left: referenced_element
+2:2  - 2:3              ref_name: identifier `x`
+2:4  - 2:6            ":="
+2:7  - 2:21           right: expression
+2:7  - 2:21             binary_expression
+2:7  - 2:8                left: referenced_element
+2:7  - 2:8                  ref_name: identifier `a`
+2:9  - 2:10               "+"
+2:11 - 2:21               right: binary_expression
+2:11 - 2:12                 left: referenced_element
+2:11 - 2:12                   ref_name: identifier `b`
+2:13 - 2:14                 "*"
+2:15 - 2:21                 right: binary_expression
+2:15 - 2:16                   left: referenced_element
+2:15 - 2:16                     ref_name: identifier `c`
+2:17 - 2:19                   "**"
+2:20 - 2:21                   right: number `2`
+2:21 - 2:22         ";"
+3:2  - 3:15       statement
+3:2  - 3:14         assignment_statement
+3:2  - 3:3            left: referenced_element
+3:2  - 3:3              ref_name: identifier `x`
+3:4  - 3:6            ":="
+3:7  - 3:14           right: expression
+3:7  - 3:14             unary_expression
+3:7  - 3:8                "-"
+3:8  - 3:14               operand: binary_expression
+3:8  - 3:9                  left: referenced_element
+3:8  - 3:9                    ref_name: identifier `a`
+3:10 - 3:12                 "**"
+3:13 - 3:14                 right: number `2`
+3:14 - 3:15         ";"
+4:2  - 4:17       statement
+4:2  - 4:16         assignment_statement
+4:2  - 4:3            left: referenced_element
+4:2  - 4:3              ref_name: identifier `x`
+4:4  - 4:6            ":="
+4:7  - 4:16           right: expression
+4:7  - 4:16             binary_expression
+4:7  - 4:12               left: binary_expression
+4:7  - 4:8                  left: referenced_element
+4:7  - 4:8                    ref_name: identifier `a`
+4:9  - 4:10                 "-"
+4:11 - 4:12                 right: referenced_element
+4:11 - 4:12                   ref_name: identifier `b`
+4:13 - 4:14               "-"
+4:15 - 4:16               right: referenced_element
+4:15 - 4:16                 ref_name: identifier `c`
+4:16 - 4:17         ";"
+5:2  - 5:18       statement
+5:2  - 5:17         assignment_statement
+5:2  - 5:3            left: referenced_element
+5:2  - 5:3              ref_name: identifier `x`
+5:4  - 5:6            ":="
+5:7  - 5:17           right: expression
+5:7  - 5:17             binary_expression
+5:7  - 5:13               left: binary_expression
+5:7  - 5:8                  left: referenced_element
+5:7  - 5:8                    ref_name: identifier `a`
+5:9  - 5:11                 "||"
+5:12 - 5:13                 right: referenced_element
+5:12 - 5:13                   ref_name: identifier `b`
+5:14 - 5:15               "+"
+5:16 - 5:17               right: referenced_element
+5:16 - 5:17                 ref_name: identifier `c`
+5:17 - 5:18         ";"
+6:2  - 6:28       statement
+6:2  - 6:27         assignment_statement
+6:2  - 6:3            left: referenced_element
+6:2  - 6:3              ref_name: identifier `x`
+6:4  - 6:6            ":="
+6:7  - 6:27           right: expression
+6:7  - 6:27             binary_expression
+6:7  - 6:22               left: binary_expression
+6:7  - 6:16                 left: unary_expression
+6:7  - 6:10                   operator: kw_not `not`
+6:11 - 6:16                   operand: binary_expression
+6:11 - 6:12                     left: referenced_element
+6:11 - 6:12                       ref_name: identifier `a`
+6:13 - 6:14                     "="
+6:15 - 6:16                     right: referenced_element
+6:15 - 6:16                       ref_name: identifier `b`
+6:17 - 6:20                 operator: kw_and `and`
+6:21 - 6:22                 right: referenced_element
+6:21 - 6:22                   ref_name: identifier `c`
+6:23 - 6:25               operator: kw_or `or`
+6:26 - 6:27               right: referenced_element
+6:26 - 6:27                 ref_name: identifier `d`
+6:27 - 6:28         ";"
+7:2  - 7:32       statement
+7:2  - 7:31         assignment_statement
+7:2  - 7:3            left: referenced_element
+7:2  - 7:3              ref_name: identifier `x`
+7:4  - 7:6            ":="
+7:7  - 7:31           right: expression
+7:7  - 7:31             binary_expression
+7:7  - 7:12               left: binary_expression
+7:7  - 7:8                  left: referenced_element
+7:7  - 7:8                    ref_name: identifier `a`
+7:9  - 7:10                 ">"
+7:11 - 7:12                 right: number `1`
+7:13 - 7:15               operator: kw_or `or`
+7:16 - 7:31               right: binary_expression
+7:16 - 7:21                 left: binary_expression
+7:16 - 7:17                   left: referenced_element
+7:16 - 7:17                     ref_name: identifier `b`
+7:18 - 7:19                   ">"
+7:20 - 7:21                   right: number `2`
+7:22 - 7:25                 operator: kw_and `and`
+7:26 - 7:31                 right: binary_expression
+7:26 - 7:27                   left: referenced_element
+7:26 - 7:27                     ref_name: identifier `c`
+7:28 - 7:29                   ">"
+7:30 - 7:31                   right: number `3`
+7:31 - 7:32         ";"
+8:0  - 8:4        end_obj_named
+8:0  - 8:3          kw_end `end`
+8:3  - 8:4          ";"
+
+================================================================================
+Comparison operators with and without spaces
+================================================================================
+
+begin
+  x := a <= b and c >= d and e <> f and g != h and i ^= j and k ~= l;
+  x := a < = b and c > = d;
+end;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plsql_block
+    (kw_begin)
+    (statement
+      (assignment_statement
+        left: (referenced_element
+          ref_name: (identifier))
+        right: (expression
+          (binary_expression
+            left: (binary_expression
+              left: (binary_expression
+                left: (binary_expression
+                  left: (binary_expression
+                    left: (binary_expression
+                      left: (referenced_element
+                        ref_name: (identifier))
+                      right: (referenced_element
+                        ref_name: (identifier)))
+                    operator: (kw_and)
+                    right: (binary_expression
+                      left: (referenced_element
+                        ref_name: (identifier))
+                      right: (referenced_element
+                        ref_name: (identifier))))
+                  operator: (kw_and)
+                  right: (binary_expression
+                    left: (referenced_element
+                      ref_name: (identifier))
+                    right: (referenced_element
+                      ref_name: (identifier))))
+                operator: (kw_and)
+                right: (binary_expression
+                  left: (referenced_element
+                    ref_name: (identifier))
+                  right: (referenced_element
+                    ref_name: (identifier))))
+              operator: (kw_and)
+              right: (binary_expression
+                left: (referenced_element
+                  ref_name: (identifier))
+                right: (referenced_element
+                  ref_name: (identifier))))
+            operator: (kw_and)
+            right: (binary_expression
+              left: (referenced_element
+                ref_name: (identifier))
+              right: (referenced_element
+                ref_name: (identifier)))))))
+    (statement
+      (assignment_statement
+        left: (referenced_element
+          ref_name: (identifier))
+        right: (expression
+          (binary_expression
+            left: (binary_expression
+              left: (referenced_element
+                ref_name: (identifier))
+              right: (referenced_element
+                ref_name: (identifier)))
+            operator: (kw_and)
+            right: (binary_expression
+              left: (referenced_element
+                ref_name: (identifier))
+              right: (referenced_element
+                ref_name: (identifier)))))))
+    (end_obj_named
+      (kw_end))))
+
+================================================================================
+Predicates
+================================================================================
+
+begin
+  x := a between 1 and 2 and b not between c and d;
+  x := a in (1, 2) and b not in (3);
+  x := a like 'x%' and b not like 'y\_%' escape '\';
+  x := a is null or b is not null or c is empty or d is not a set;
+  x := a member of b and c not member d and e submultiset of f;
+end;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plsql_block
+    (kw_begin)
+    (statement
+      (assignment_statement
+        left: (referenced_element
+          ref_name: (identifier))
+        right: (expression
+          (binary_expression
+            left: (between_expression
+              value: (referenced_element
+                ref_name: (identifier))
+              (kw_between)
+              low: (number)
+              (kw_and)
+              high: (number))
+            operator: (kw_and)
+            right: (between_expression
+              value: (referenced_element
+                ref_name: (identifier))
+              (kw_not)
+              (kw_between)
+              low: (referenced_element
+                ref_name: (identifier))
+              (kw_and)
+              high: (referenced_element
+                ref_name: (identifier)))))))
+    (statement
+      (assignment_statement
+        left: (referenced_element
+          ref_name: (identifier))
+        right: (expression
+          (binary_expression
+            left: (in_expression
+              left: (referenced_element
+                ref_name: (identifier))
+              (kw_in)
+              right: (expression_list
+                (expression
+                  (number))
+                (expression
+                  (number))))
+            operator: (kw_and)
+            right: (in_expression
+              left: (referenced_element
+                ref_name: (identifier))
+              (kw_not)
+              (kw_in)
+              right: (expression_list
+                (expression
+                  (number))))))))
+    (statement
+      (assignment_statement
+        left: (referenced_element
+          ref_name: (identifier))
+        right: (expression
+          (binary_expression
+            left: (like_expression
+              left: (referenced_element
+                ref_name: (identifier))
+              operator: (kw_like)
+              right: (literal_string))
+            operator: (kw_and)
+            right: (like_expression
+              left: (referenced_element
+                ref_name: (identifier))
+              (kw_not)
+              operator: (kw_like)
+              right: (literal_string)
+              (kw_escape)
+              escape: (literal_string))))))
+    (statement
+      (assignment_statement
+        left: (referenced_element
+          ref_name: (identifier))
+        right: (expression
+          (binary_expression
+            left: (binary_expression
+              left: (binary_expression
+                left: (is_expression
+                  left: (referenced_element
+                    ref_name: (identifier))
+                  (kw_is)
+                  (kw_null))
+                operator: (kw_or)
+                right: (is_expression
+                  left: (referenced_element
+                    ref_name: (identifier))
+                  (kw_is)
+                  (kw_not)
+                  (kw_null)))
+              operator: (kw_or)
+              right: (is_expression
+                left: (referenced_element
+                  ref_name: (identifier))
+                (kw_is)
+                (kw_empty)))
+            operator: (kw_or)
+            right: (is_expression
+              left: (referenced_element
+                ref_name: (identifier))
+              (kw_is)
+              (kw_not)
+              (kw_a)
+              (kw_set))))))
+    (statement
+      (assignment_statement
+        left: (referenced_element
+          ref_name: (identifier))
+        right: (expression
+          (binary_expression
+            left: (binary_expression
+              left: (member_of_expression
+                left: (referenced_element
+                  ref_name: (identifier))
+                (kw_member)
+                (kw_of)
+                right: (referenced_element
+                  ref_name: (identifier)))
+              operator: (kw_and)
+              right: (member_of_expression
+                left: (referenced_element
+                  ref_name: (identifier))
+                (kw_not)
+                (kw_member)
+                right: (referenced_element
+                  ref_name: (identifier))))
+            operator: (kw_and)
+            right: (member_of_expression
+              left: (referenced_element
+                ref_name: (identifier))
+              (kw_submultiset)
+              (kw_of)
+              right: (referenced_element
+                ref_name: (identifier)))))))
+    (end_obj_named
+      (kw_end))))
+
+================================================================================
+Multiset operators
+================================================================================
+
+begin
+  x := a multiset union distinct b multiset except c;
+end;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plsql_block
+    (kw_begin)
+    (statement
+      (assignment_statement
+        left: (referenced_element
+          ref_name: (identifier))
+        right: (expression
+          (binary_expression
+            left: (binary_expression
+              left: (referenced_element
+                ref_name: (identifier))
+              operator: (multiset_operator
+                (kw_multiset)
+                (kw_union)
+                (kw_distinct))
+              right: (referenced_element
+                ref_name: (identifier)))
+            operator: (multiset_operator
+              (kw_multiset)
+              (kw_except))
+            right: (referenced_element
+              ref_name: (identifier))))))
+    (end_obj_named
+      (kw_end))))
+
+================================================================================
+Parenthesized expression and expression list
+================================================================================
+
+begin
+  x := (a + b) * c;
+  x := (a, b) in ((1, 2), (3, 4));
+end;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plsql_block
+    (kw_begin)
+    (statement
+      (assignment_statement
+        left: (referenced_element
+          ref_name: (identifier))
+        right: (expression
+          (binary_expression
+            left: (parenthesized_expression
+              (expression
+                (binary_expression
+                  left: (referenced_element
+                    ref_name: (identifier))
+                  right: (referenced_element
+                    ref_name: (identifier)))))
+            right: (referenced_element
+              ref_name: (identifier))))))
+    (statement
+      (assignment_statement
+        left: (referenced_element
+          ref_name: (identifier))
+        right: (expression
+          (in_expression
+            left: (expression_list
+              (expression
+                (referenced_element
+                  ref_name: (identifier)))
+              (expression
+                (referenced_element
+                  ref_name: (identifier))))
+            (kw_in)
+            right: (expression_list
+              (expression
+                (expression_list
+                  (expression
+                    (number))
+                  (expression
+                    (number))))
+              (expression
+                (expression_list
+                  (expression
+                    (number))
+                  (expression
+                    (number)))))))))
+    (end_obj_named
+      (kw_end))))
+
+================================================================================
+Case expressions
+================================================================================
+
+begin
+  x := case when a then 1 when b then 2 else 3 end;
+  x := case a when 1 then 'x' when 2, 3 then 'y' end || 'z';
+end;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plsql_block
+    (kw_begin)
+    (statement
+      (assignment_statement
+        left: (referenced_element
+          ref_name: (identifier))
+        right: (expression
+          (expression_base_case_search
+            (kw_case)
+            (kw_when)
+            (expression
+              (referenced_element
+                ref_name: (identifier)))
+            (kw_then)
+            (expression
+              (number))
+            (kw_when)
+            (expression
+              (referenced_element
+                ref_name: (identifier)))
+            (kw_then)
+            (expression
+              (number))
+            (kw_else)
+            (expression
+              (number))
+            (kw_end)))))
+    (statement
+      (assignment_statement
+        left: (referenced_element
+          ref_name: (identifier))
+        right: (expression
+          (binary_expression
+            left: (expression_base_case_simple
+              (kw_case)
+              (expression
+                (referenced_element
+                  ref_name: (identifier)))
+              (kw_when)
+              (expression
+                (number))
+              (kw_then)
+              (expression
+                (literal_string))
+              (kw_when)
+              (expression
+                (number))
+              (expression
+                (number))
+              (kw_then)
+              (expression
+                (literal_string))
+              (kw_end))
+            right: (literal_string)))))
+    (end_obj_named
+      (kw_end))))
+
+================================================================================
+Case expression with dangling predicates
+================================================================================
+
+begin
+  x := case a when < 0 then 'n' when between 1 and 5 then 'f' when is null then 'u' when in (6, 7) then 's' end;
+end;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plsql_block
+    (kw_begin)
+    (statement
+      (assignment_statement
+        left: (referenced_element
+          ref_name: (identifier))
+        right: (expression
+          (expression_base_case_simple
+            (kw_case)
+            (expression
+              (referenced_element
+                ref_name: (identifier)))
+            (kw_when)
+            (dangling_predicate
+              right: (number))
+            (kw_then)
+            (expression
+              (literal_string))
+            (kw_when)
+            (dangling_predicate
+              (kw_between)
+              low: (number)
+              (kw_and)
+              high: (number))
+            (kw_then)
+            (expression
+              (literal_string))
+            (kw_when)
+            (dangling_predicate
+              (kw_is)
+              (kw_null))
+            (kw_then)
+            (expression
+              (literal_string))
+            (kw_when)
+            (dangling_predicate
+              (kw_in)
+              right: (expression_list
+                (expression
+                  (number))
+                (expression
+                  (number))))
+            (kw_then)
+            (expression
+              (literal_string))
+            (kw_end)))))
+    (end_obj_named
+      (kw_end))))
+
+================================================================================
+Function calls and method chains
+================================================================================
+
+begin
+  x := f;
+  x := f();
+  x := pkg.f(1, b => 2);
+  x := owner.pkg.f(1)(2).attr.m(3);
+  x := f@remote(1);
+end;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plsql_block
+    (kw_begin)
+    (statement
+      (assignment_statement
+        left: (referenced_element
+          ref_name: (identifier))
+        right: (expression
+          (referenced_element
+            ref_name: (identifier)))))
+    (statement
+      (assignment_statement
+        left: (referenced_element
+          ref_name: (identifier))
+        right: (expression
+          (ref_call
+            (referenced_element
+              ref_name: (identifier))
+            (parameter)))))
+    (statement
+      (assignment_statement
+        left: (referenced_element
+          ref_name: (identifier))
+        right: (expression
+          (ref_call
+            (referenced_element
+              ref_name_parent: (identifier)
+              ref_name: (identifier))
+            (parameter
+              (parameter_element
+                (parameter_value
+                  (expression
+                    (number))))
+              (parameter_element
+                (parameter_name
+                  (identifier))
+                (parameter_value
+                  (expression
+                    (number)))))))))
+    (statement
+      (assignment_statement
+        left: (referenced_element
+          ref_name: (identifier))
+        right: (expression
+          (ref_call
+            (referenced_element
+              ref_name_parent: (identifier)
+              ref_name_parent: (identifier)
+              ref_name: (identifier))
+            (parameter
+              (parameter_element
+                (parameter_value
+                  (expression
+                    (number)))))
+            (parameter
+              (parameter_element
+                (parameter_value
+                  (expression
+                    (number)))))
+            (referenced_element
+              ref_name_parent: (identifier)
+              ref_name: (identifier))
+            (parameter
+              (parameter_element
+                (parameter_value
+                  (expression
+                    (number)))))))))
+    (statement
+      (assignment_statement
+        left: (referenced_element
+          ref_name: (identifier))
+        right: (expression
+          (ref_call
+            (referenced_element
+              ref_name: (identifier)
+              (database_link
+                (identifier)))
+            (parameter
+              (parameter_element
+                (parameter_value
+                  (expression
+                    (number)))))))))
+    (end_obj_named
+      (kw_end))))
+
+================================================================================
+Named arguments with keyword names
+================================================================================
+
+begin
+  dbms_job.submit(job => n, interval => 'sysdate', date => d);
+end;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plsql_block
+    (kw_begin)
+    (statement
+      (ref_call
+        (referenced_element
+          ref_name_parent: (identifier)
+          ref_name: (identifier))
+        (parameter
+          (parameter_element
+            (parameter_name
+              (identifier))
+            (parameter_value
+              (expression
+                (referenced_element
+                  ref_name: (identifier)))))
+          (parameter_element
+            (parameter_name
+              (identifier))
+            (parameter_value
+              (expression
+                (literal_string))))
+          (parameter_element
+            (parameter_name
+              (identifier))
+            (parameter_value
+              (expression
+                (referenced_element
+                  ref_name: (identifier))))))))
+    (end_obj_named
+      (kw_end))))
+
+================================================================================
+Cast and treat
+================================================================================
+
+begin
+  x := cast(a as number(10, 2));
+  x := treat(a as t_child).name;
+  x := treat(a as owner.t_child).get(1).id;
+  x := (self as t_parent).to_text();
+end;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plsql_block
+    (kw_begin)
+    (statement
+      (assignment_statement
+        left: (referenced_element
+          ref_name: (identifier))
+        right: (expression
+          (cast_expression
+            (kw_cast)
+            (expression
+              (referenced_element
+                ref_name: (identifier)))
+            (kw_as)
+            (datatype
+              (kw_number)
+              (number)
+              (number))))))
+    (statement
+      (assignment_statement
+        left: (referenced_element
+          ref_name: (identifier))
+        right: (expression
+          (treat_expression
+            (kw_treat)
+            (expression
+              (referenced_element
+                ref_name: (identifier)))
+            (kw_as)
+            (datatype
+              (referenced_element
+                ref_name: (identifier)))
+            (referenced_element
+              ref_name: (identifier))))))
+    (statement
+      (assignment_statement
+        left: (referenced_element
+          ref_name: (identifier))
+        right: (expression
+          (treat_expression
+            (kw_treat)
+            (expression
+              (referenced_element
+                ref_name: (identifier)))
+            (kw_as)
+            (datatype
+              (referenced_element
+                ref_name_parent: (identifier)
+                ref_name: (identifier)))
+            (referenced_element
+              ref_name: (identifier))
+            (parameter
+              (parameter_element
+                (parameter_value
+                  (expression
+                    (number)))))
+            (referenced_element
+              ref_name: (identifier))))))
+    (statement
+      (assignment_statement
+        left: (referenced_element
+          ref_name: (identifier))
+        right: (expression
+          (object_cast_expression
+            (expression
+              (referenced_element
+                ref_name: (identifier)))
+            (kw_as)
+            (datatype
+              (referenced_element
+                ref_name: (identifier)))
+            (referenced_element
+              ref_name: (identifier))
+            (parameter)))))
+    (end_obj_named
+      (kw_end))))
+
+================================================================================
+New
+================================================================================
+
+begin
+  x := new t_person('A', 1);
+  x := new owner.t_person;
+end;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plsql_block
+    (kw_begin)
+    (statement
+      (assignment_statement
+        left: (referenced_element
+          ref_name: (identifier))
+        right: (expression
+          (new_expression
+            (kw_new)
+            (ref_call
+              (referenced_element
+                ref_name: (identifier))
+              (parameter
+                (parameter_element
+                  (parameter_value
+                    (expression
+                      (literal_string))))
+                (parameter_element
+                  (parameter_value
+                    (expression
+                      (number))))))))))
+    (statement
+      (assignment_statement
+        left: (referenced_element
+          ref_name: (identifier))
+        right: (expression
+          (new_expression
+            (kw_new)
+            (referenced_element
+              ref_name_parent: (identifier)
+              ref_name: (identifier))))))
+    (end_obj_named
+      (kw_end))))
+
+================================================================================
+Cursor attributes
+================================================================================
+
+begin
+  x := c%found or c%notfound or pkg.c%isopen or sql%rowcount > 0 or :rc%isopen;
+  x := sql%bulk_rowcount(i) + sql%bulk_exceptions.count + sql%bulk_exceptions(i).error_index;
+end;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plsql_block
+    (kw_begin)
+    (statement
+      (assignment_statement
+        left: (referenced_element
+          ref_name: (identifier))
+        right: (expression
+          (binary_expression
+            left: (binary_expression
+              left: (binary_expression
+                left: (binary_expression
+                  left: (cursor_attribute
+                    (referenced_element
+                      ref_name: (identifier))
+                    (kw_found))
+                  operator: (kw_or)
+                  right: (cursor_attribute
+                    (referenced_element
+                      ref_name: (identifier))
+                    (kw_notfound)))
+                operator: (kw_or)
+                right: (cursor_attribute
+                  (referenced_element
+                    ref_name_parent: (identifier)
+                    ref_name: (identifier))
+                  (kw_isopen)))
+              operator: (kw_or)
+              right: (binary_expression
+                left: (cursor_attribute
+                  (kw_sql)
+                  (kw_rowcount))
+                right: (number)))
+            operator: (kw_or)
+            right: (cursor_attribute
+              (host_variable
+                (identifier))
+              (kw_isopen))))))
+    (statement
+      (assignment_statement
+        left: (referenced_element
+          ref_name: (identifier))
+        right: (expression
+          (binary_expression
+            left: (binary_expression
+              left: (cursor_attribute
+                (kw_sql)
+                (kw_bulk_rowcount)
+                (expression
+                  (referenced_element
+                    ref_name: (identifier))))
+              right: (cursor_attribute
+                (kw_sql)
+                (kw_bulk_exceptions)
+                (identifier)))
+            right: (cursor_attribute
+              (kw_sql)
+              (kw_bulk_exceptions)
+              (expression
+                (referenced_element
+                  ref_name: (identifier)))
+              (identifier))))))
+    (end_obj_named
+      (kw_end))))
+
+================================================================================
+Conditional predicates
+================================================================================
+
+begin
+  if inserting or updating('SALARY') or deleting then
+    null;
+  end if;
+end;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plsql_block
+    (kw_begin)
+    (statement
+      (if_statement
+        (kw_if)
+        condition: (expression
+          (binary_expression
+            left: (binary_expression
+              left: (conditional_predicate
+                (kw_inserting))
+              operator: (kw_or)
+              right: (conditional_predicate
+                (kw_updating)
+                (expression
+                  (literal_string))))
+            operator: (kw_or)
+            right: (conditional_predicate
+              (kw_deleting))))
+        (kw_then)
+        (statement
+          (null_statement
+            (kw_null)))
+        (end_if
+          (kw_end)
+          (kw_if))))
+    (end_obj_named
+      (kw_end))))
+
+================================================================================
+Bind variables
+================================================================================
+
+begin
+  x := :a + :1 + ?;
+  :b := :c:ind;
+  :new.a := :old.b.c;
+  :n.a := 1;
+end;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plsql_block
+    (kw_begin)
+    (statement
+      (assignment_statement
+        left: (referenced_element
+          ref_name: (identifier))
+        right: (expression
+          (binary_expression
+            left: (binary_expression
+              left: (placeholder
+                (host_variable
+                  (identifier)))
+              right: (placeholder
+                (host_variable
+                  (number))))
+            right: (placeholder
+              (host_variable))))))
+    (statement
+      (assignment_statement
+        left: (host_variable
+          (identifier))
+        right: (expression
+          (placeholder
+            (host_variable
+              (identifier))
+            (indicator_variable
+              (identifier))))))
+    (statement
+      (assignment_statement
+        left: (correlation_variable
+          (kw_new)
+          field_name: (identifier))
+        right: (expression
+          (correlation_variable
+            (kw_old)
+            field_name: (identifier)
+            field_name: (identifier)))))
+    (statement
+      (assignment_statement
+        left: (correlation_variable
+          (identifier)
+          field_name: (identifier))
+        right: (expression
+          (number))))
+    (end_obj_named
+      (kw_end))))
+
+================================================================================
+Substitution variables
+================================================================================
+
+begin
+  x := &a + &&b;
+  &schema..pkg.run;
+  &schema.pkg.run;
+  ${owner}.pkg.run;
+end;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plsql_block
+    (kw_begin)
+    (statement
+      (assignment_statement
+        left: (referenced_element
+          ref_name: (identifier))
+        right: (expression
+          (binary_expression
+            left: (referenced_element
+              ref_name: (substitution_variable))
+            right: (referenced_element
+              ref_name: (substitution_variable))))))
+    (statement
+      (referenced_element
+        ref_name_parent: (substitution_variable)
+        ref_name_parent: (identifier)
+        ref_name: (identifier)))
+    (statement
+      (referenced_element
+        ref_name_parent: (substitution_variable)
+        ref_name: (identifier)))
+    (statement
+      (referenced_element
+        ref_name_parent: (substitution_variable)
+        ref_name_parent: (identifier)
+        ref_name: (identifier)))
+    (end_obj_named
+      (kw_end))))
+
+================================================================================
+Extract and trim
+================================================================================
+
+begin
+  x := extract(year from d) + extract(timezone_hour from t);
+  x := trim(a) || trim(both '0' from b) || trim(leading from c);
+end;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plsql_block
+    (kw_begin)
+    (statement
+      (assignment_statement
+        left: (referenced_element
+          ref_name: (identifier))
+        right: (expression
+          (binary_expression
+            left: (extract_expression
+              (kw_extract)
+              (kw_year)
+              (kw_from)
+              (expression
+                (referenced_element
+                  ref_name: (identifier))))
+            right: (extract_expression
+              (kw_extract)
+              (kw_timezone_hour)
+              (kw_from)
+              (expression
+                (referenced_element
+                  ref_name: (identifier))))))))
+    (statement
+      (assignment_statement
+        left: (referenced_element
+          ref_name: (identifier))
+        right: (expression
+          (binary_expression
+            left: (binary_expression
+              left: (trim_expression
+                (kw_trim)
+                (expression
+                  (referenced_element
+                    ref_name: (identifier))))
+              right: (trim_expression
+                (kw_trim)
+                (kw_both)
+                (expression
+                  (literal_string))
+                (kw_from)
+                (expression
+                  (referenced_element
+                    ref_name: (identifier)))))
+            right: (trim_expression
+              (kw_trim)
+              (kw_leading)
+              (kw_from)
+              (expression
+                (referenced_element
+                  ref_name: (identifier))))))))
+    (end_obj_named
+      (kw_end))))
+
+================================================================================
+Time zones
+================================================================================
+
+begin
+  x := t at time zone 'UTC';
+  x := t at local;
+end;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plsql_block
+    (kw_begin)
+    (statement
+      (assignment_statement
+        left: (referenced_element
+          ref_name: (identifier))
+        right: (expression
+          (at_time_zone_expression
+            (referenced_element
+              ref_name: (identifier))
+            (kw_at)
+            (kw_time)
+            (kw_zone)
+            (literal_string)))))
+    (statement
+      (assignment_statement
+        left: (referenced_element
+          ref_name: (identifier))
+        right: (expression
+          (at_time_zone_expression
+            (referenced_element
+              ref_name: (identifier))
+            (kw_at)
+            (kw_local)))))
+    (end_obj_named
+      (kw_end))))
+
+================================================================================
+Inquiry directives
+================================================================================
+
+begin
+  x := $$plsql_unit || $$plsql_line;
+end;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plsql_block
+    (kw_begin)
+    (statement
+      (assignment_statement
+        left: (referenced_element
+          ref_name: (identifier))
+        right: (expression
+          (binary_expression
+            left: (inquiry_directive)
+            right: (inquiry_directive)))))
+    (end_obj_named
+      (kw_end))))
+
+================================================================================
+Keywords as names
+================================================================================
+
+declare
+  loopcount number;
+  newperiod number;
+  ordernr number;
+  type_ number;
+  rank number;
+  count number;
+  timestamp date;
+begin
+  loopcount := newperiod + ordernr;
+  x := rank + count - timestamp;
+  x := t.delete + t.exists(1) + new.type;
+end;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plsql_block
+    (kw_declare)
+    (item_declaration
+      name: (identifier)
+      type: (datatype
+        (kw_number)))
+    (item_declaration
+      name: (identifier)
+      type: (datatype
+        (kw_number)))
+    (item_declaration
+      name: (identifier)
+      type: (datatype
+        (kw_number)))
+    (item_declaration
+      name: (identifier)
+      type: (datatype
+        (kw_number)))
+    (item_declaration
+      name: (identifier)
+      type: (datatype
+        (kw_number)))
+    (item_declaration
+      name: (identifier)
+      type: (datatype
+        (kw_number)))
+    (item_declaration
+      name: (identifier)
+      type: (datatype
+        (kw_date)))
+    (kw_begin)
+    (statement
+      (assignment_statement
+        left: (referenced_element
+          ref_name: (identifier))
+        right: (expression
+          (binary_expression
+            left: (referenced_element
+              ref_name: (identifier))
+            right: (referenced_element
+              ref_name: (identifier))))))
+    (statement
+      (assignment_statement
+        left: (referenced_element
+          ref_name: (identifier))
+        right: (expression
+          (binary_expression
+            left: (binary_expression
+              left: (referenced_element
+                ref_name: (identifier))
+              right: (referenced_element
+                ref_name: (identifier)))
+            right: (referenced_element
+              ref_name: (identifier))))))
+    (statement
+      (assignment_statement
+        left: (referenced_element
+          ref_name: (identifier))
+        right: (expression
+          (binary_expression
+            left: (binary_expression
+              left: (referenced_element
+                ref_name_parent: (identifier)
+                ref_name: (identifier))
+              right: (ref_call
+                (referenced_element
+                  ref_name_parent: (identifier)
+                  ref_name: (identifier))
+                (parameter
+                  (parameter_element
+                    (parameter_value
+                      (expression
+                        (number)))))))
+            right: (referenced_element
+              ref_name_parent: (identifier)
+              ref_name: (identifier))))))
+    (end_obj_named
+      (kw_end))))
+
+================================================================================
+Accented and quoted identifiers
+================================================================================
+
+begin
+  descripción := "Größe" + "MixedCase"."Column Name" + a$b#c_1;
+end;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plsql_block
+    (kw_begin)
+    (statement
+      (assignment_statement
+        left: (referenced_element
+          ref_name: (identifier))
+        right: (expression
+          (binary_expression
+            left: (binary_expression
+              left: (referenced_element
+                ref_name: (identifier))
+              right: (referenced_element
+                ref_name_parent: (identifier)
+                ref_name: (identifier)))
+            right: (referenced_element
+              ref_name: (identifier))))))
+    (end_obj_named
+      (kw_end))))
+
+================================================================================
+Qualified expressions
+================================================================================
+
+begin
+  x := t_list(1 => 'a', 2 => 'b');
+  x := t_list(1 | 2 | 5 .. 8 => 'a');
+  x := t_list(for i in 1 .. 10 => i * 2);
+  x := t_list(for i in 1 .. 10 index i * 2 => i);
+end;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plsql_block
+    (kw_begin)
+    (statement
+      (assignment_statement
+        left: (referenced_element
+          ref_name: (identifier))
+        right: (expression
+          (ref_call
+            (referenced_element
+              ref_name: (identifier))
+            (parameter
+              (parameter_element
+                (number)
+                (parameter_value
+                  (expression
+                    (literal_string))))
+              (parameter_element
+                (number)
+                (parameter_value
+                  (expression
+                    (literal_string)))))))))
+    (statement
+      (assignment_statement
+        left: (referenced_element
+          ref_name: (identifier))
+        right: (expression
+          (ref_call
+            (referenced_element
+              ref_name: (identifier))
+            (parameter
+              (parameter_element
+                (number)
+                (number)
+                (number)
+                (number)
+                (parameter_value
+                  (expression
+                    (literal_string)))))))))
+    (statement
+      (assignment_statement
+        left: (referenced_element
+          ref_name: (identifier))
+        right: (expression
+          (ref_call
+            (referenced_element
+              ref_name: (identifier))
+            (parameter
+              (parameter_element
+                (kw_for)
+                (iterator
+                  name: (identifier)
+                  (kw_in)
+                  (expression
+                    (number))
+                  (expression
+                    (number)))
+                (parameter_value
+                  (expression
+                    (binary_expression
+                      left: (referenced_element
+                        ref_name: (identifier))
+                      right: (number))))))))))
+    (statement
+      (assignment_statement
+        left: (referenced_element
+          ref_name: (identifier))
+        right: (expression
+          (ref_call
+            (referenced_element
+              ref_name: (identifier))
+            (parameter
+              (parameter_element
+                (kw_for)
+                (iterator
+                  name: (identifier)
+                  (kw_in)
+                  (expression
+                    (number))
+                  (expression
+                    (number)))
+                (kw_index)
+                (expression
+                  (binary_expression
+                    left: (referenced_element
+                      ref_name: (identifier))
+                    right: (number)))
+                (parameter_value
+                  (expression
+                    (referenced_element
+                      ref_name: (identifier))))))))))
+    (end_obj_named
+      (kw_end))))
+
+================================================================================
+Quantified comparisons
+================================================================================
+
+begin
+  select 1 into x from t where a > all (select b from u) and c = any (1, 2) and exists (select 1 from v);
+end;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plsql_block
+    (kw_begin)
+    (statement
+      (sql_statement_select
+        (kw_select)
+        (select_list
+          (select_list_element
+            (expression
+              (number))))
+        (into_clause
+          (kw_into)
+          (referenced_element_repeat
+            (referenced_element
+              ref_name: (identifier))))
+        (kw_from)
+        (table_list
+          (table_list_element
+            (referenced_element
+              ref_name: (identifier))))
+        (where_clause
+          (kw_where)
+          (expression
+            (binary_expression
+              left: (binary_expression
+                left: (binary_expression
+                  left: (referenced_element
+                    ref_name: (identifier))
+                  right: (quantified_expression
+                    (kw_all)
+                    (scalar_subquery
+                      (kw_select)
+                      (select_list
+                        (select_list_element
+                          (expression
+                            (referenced_element
+                              ref_name: (identifier)))))
+                      (kw_from)
+                      (table_list
+                        (table_list_element
+                          (referenced_element
+                            ref_name: (identifier)))))))
+                operator: (kw_and)
+                right: (binary_expression
+                  left: (referenced_element
+                    ref_name: (identifier))
+                  right: (quantified_expression
+                    (kw_any)
+                    (expression
+                      (number))
+                    (expression
+                      (number)))))
+              operator: (kw_and)
+              right: (exists_expression
+                (kw_exists)
+                (scalar_subquery
+                  (kw_select)
+                  (select_list
+                    (select_list_element
+                      (expression
+                        (number))))
+                  (kw_from)
+                  (table_list
+                    (table_list_element
+                      (referenced_element
+                        ref_name: (identifier)))))))))))
+    (end_obj_named
+      (kw_end))))
+
+================================================================================
+Numbers with nothing after the point
+================================================================================
+
+BEGIN
+  x := 5. * 2 - .5 + 1.e3 / 2.f;
+  x := f(1., 2.);
+  FOR i IN 1..5 LOOP NULL; END LOOP;
+END;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plsql_block
+    (kw_begin)
+    (statement
+      (assignment_statement
+        left: (referenced_element
+          ref_name: (identifier))
+        right: (expression
+          (binary_expression
+            left: (binary_expression
+              left: (binary_expression
+                left: (float)
+                right: (number))
+              right: (float))
+            right: (binary_expression
+              left: (float)
+              right: (float))))))
+    (statement
+      (assignment_statement
+        left: (referenced_element
+          ref_name: (identifier))
+        right: (expression
+          (ref_call
+            (referenced_element
+              ref_name: (identifier))
+            (parameter
+              (parameter_element
+                (parameter_value
+                  (expression
+                    (float))))
+              (parameter_element
+                (parameter_value
+                  (expression
+                    (float)))))))))
+    (statement
+      (for_loop_statement
+        (kw_for)
+        (iterator
+          name: (identifier)
+          (kw_in)
+          (expression
+            (number))
+          (expression
+            (number)))
+        (kw_loop)
+        (statement
+          (null_statement
+            (kw_null)))
+        (kw_end)
+        (kw_loop)))
+    (end_obj_named
+      (kw_end))))

@@ -1,0 +1,878 @@
+================================================================================
+Package specification
+================================================================================
+
+create or replace package hr.emp_pkg authid current_user is
+  c_max constant number := 10;
+  procedure hire(p_name in varchar2, p_id out number);
+  function salary(p_id number) return number deterministic;
+end emp_pkg;
+/
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (create_package
+    (create_obj
+      (kw_create)
+      (kw_or)
+      (kw_replace))
+    (kw_package)
+    schema_name: (identifier)
+    package_name: (identifier)
+    (invoker_rights_clause
+      (kw_authid)
+      (kw_current_user))
+    (kw_is)
+    (item_declaration
+      name: (identifier)
+      (kw_constant)
+      type: (datatype
+        (kw_number))
+      (default_expression
+        value: (expression
+          (number))))
+    (procedure_declaration
+      (kw_procedure)
+      prc_name: (identifier)
+      (parameter_declaration
+        (parameter_declaration_element
+          name: (identifier)
+          (kw_in)
+          type: (datatype
+            (kw_varchar2)))
+        (parameter_declaration_element
+          name: (identifier)
+          (kw_out)
+          type: (datatype
+            (kw_number)))))
+    (function_declaration
+      (kw_function)
+      fnc_name: (identifier)
+      (parameter_declaration
+        (parameter_declaration_element
+          name: (identifier)
+          type: (datatype
+            (kw_number))))
+      (return_declaration
+        (kw_return)
+        type: (datatype
+          (kw_number)))
+      (kw_deterministic))
+    (end_obj_named
+      (kw_end)
+      name: (identifier))))
+
+================================================================================
+Package body with initialization
+================================================================================
+
+create or replace package body emp_pkg is
+  g_count number;
+  procedure hire(p_name in varchar2, p_id out number) is
+  begin
+    p_id := 1;
+  end hire;
+begin
+  g_count := 0;
+exception
+  when others then null;
+end;
+/
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (create_package_body
+    (create_obj
+      (kw_create)
+      (kw_or)
+      (kw_replace))
+    (kw_package)
+    (kw_body)
+    package_name: (identifier)
+    (kw_is)
+    (item_declaration
+      name: (identifier)
+      type: (datatype
+        (kw_number)))
+    (procedure_definition
+      (kw_procedure)
+      prc_name: (identifier)
+      (parameter_declaration
+        (parameter_declaration_element
+          name: (identifier)
+          (kw_in)
+          type: (datatype
+            (kw_varchar2)))
+        (parameter_declaration_element
+          name: (identifier)
+          (kw_out)
+          type: (datatype
+            (kw_number))))
+      (kw_is)
+      (body
+        (kw_begin)
+        (statement
+          (assignment_statement
+            left: (referenced_element
+              ref_name: (identifier))
+            right: (expression
+              (number))))
+        (end_obj_named
+          (kw_end)
+          name: (identifier))))
+    (kw_begin)
+    (statement
+      (assignment_statement
+        left: (referenced_element
+          ref_name: (identifier))
+        right: (expression
+          (number))))
+    (exception_block
+      (kw_exception)
+      (exception_handler
+        (kw_when)
+        exception: (kw_others)
+        (kw_then)
+        (statement
+          (null_statement
+            (kw_null)))))
+    (end_obj_named
+      (kw_end))))
+
+================================================================================
+Package properties
+================================================================================
+
+create or replace editionable package p accessible by (package hr.q, trigger t) sharing = metadata is
+  pragma serially_reusable;
+end;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (create_package
+    (create_obj
+      (kw_create)
+      (kw_or)
+      (kw_replace))
+    (kw_editionable)
+    (kw_package)
+    package_name: (identifier)
+    (accessible_by_clause
+      (kw_accessible)
+      (kw_by)
+      (accessor
+        (kw_package)
+        (referenced_element
+          ref_name_parent: (identifier)
+          ref_name: (identifier)))
+      (accessor
+        (kw_trigger)
+        (referenced_element
+          ref_name: (identifier))))
+    (sharing_clause
+      (kw_sharing)
+      (kw_metadata))
+    (kw_is)
+    (pragma_declaration
+      (kw_pragma)
+      (identifier))
+    (end_obj_named
+      (kw_end))))
+
+================================================================================
+Create if not exists
+================================================================================
+
+create package if not exists hr.p is
+end;
+/
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (create_package
+    (create_obj
+      (kw_create))
+    (kw_package)
+    (if_not_exists
+      (kw_if)
+      (kw_not)
+      (kw_exists))
+    schema_name: (identifier)
+    package_name: (identifier)
+    (kw_is)
+    (end_obj_named
+      (kw_end))))
+
+================================================================================
+Wrapped source
+================================================================================
+
+create or replace package body p wrapped
+a000000
+b2
+abcd
+8 10a
+Kx2/abc+q0
+==
+
+/
+create sequence s;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (create_package_body
+    (create_obj
+      (kw_create)
+      (kw_or)
+      (kw_replace))
+    (kw_package)
+    (kw_body)
+    package_name: (identifier)
+    (kw_wrapped)
+    (wrapped_source))
+  (create_sequence
+    (create_obj
+      (kw_create))
+    (kw_sequence)
+    (referenced_element
+      ref_name: (identifier))))
+
+================================================================================
+Standalone procedure and function
+================================================================================
+
+create or replace procedure p(a in out nocopy number) is
+begin
+  null;
+end;
+/
+create or replace function f(a number := 1) return varchar2 result_cache relies_on (employees) is
+begin
+  return a;
+end f;
+/
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (create_procedure
+    (create_obj
+      (kw_create)
+      (kw_or)
+      (kw_replace))
+    (kw_procedure)
+    prc_name: (identifier)
+    (parameter_declaration
+      (parameter_declaration_element
+        name: (identifier)
+        (kw_in)
+        (kw_out)
+        (kw_nocopy)
+        type: (datatype
+          (kw_number))))
+    (kw_is)
+    (body
+      (kw_begin)
+      (statement
+        (null_statement
+          (kw_null)))
+      (end_obj_named
+        (kw_end))))
+  (create_function
+    (create_obj
+      (kw_create)
+      (kw_or)
+      (kw_replace))
+    (kw_function)
+    fnc_name: (identifier)
+    (parameter_declaration
+      (parameter_declaration_element
+        name: (identifier)
+        type: (datatype
+          (kw_number))
+        (default_expression
+          value: (expression
+            (number)))))
+    (return_declaration
+      (kw_return)
+      type: (datatype
+        (kw_varchar2)))
+    (result_cache_clause
+      (kw_result_cache)
+      (kw_relies_on)
+      (referenced_element
+        ref_name: (identifier)))
+    (kw_is)
+    (body
+      (kw_begin)
+      (statement
+        (return_statement
+          (kw_return)
+          (expression
+            (referenced_element
+              ref_name: (identifier)))))
+      (end_obj_named
+        (kw_end)
+        name: (identifier)))))
+
+================================================================================
+Pipelined and parallel function
+================================================================================
+
+create function f(c sys_refcursor) return t_rows pipelined parallel_enable (partition c by hash (id)) is
+begin
+  pipe row (t_row(1));
+  return;
+end;
+/
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (create_function
+    (create_obj
+      (kw_create))
+    (kw_function)
+    fnc_name: (identifier)
+    (parameter_declaration
+      (parameter_declaration_element
+        name: (identifier)
+        type: (datatype
+          (kw_refcursor))))
+    (return_declaration
+      (kw_return)
+      type: (datatype
+        (referenced_element
+          ref_name: (identifier))))
+    (kw_pipelined)
+    (parallel_enable_clause
+      (kw_parallel_enable)
+      (kw_partition)
+      (identifier)
+      (kw_by)
+      (kw_hash)
+      (identifier))
+    (kw_is)
+    (body
+      (kw_begin)
+      (statement
+        (pipe_row_statement
+          (kw_pipe)
+          (kw_row)
+          (expression
+            (ref_call
+              (referenced_element
+                ref_name: (identifier))
+              (parameter
+                (parameter_element
+                  (parameter_value
+                    (expression
+                      (number)))))))))
+      (statement
+        (return_statement
+          (kw_return)))
+      (end_obj_named
+        (kw_end)))))
+
+================================================================================
+Aggregate function and SQL macro
+================================================================================
+
+create function f(a number) return number parallel_enable aggregate using t_impl;
+/
+create function m return varchar2 sql_macro is
+begin
+  return q'{select 1 from dual}';
+end;
+/
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (create_function
+    (create_obj
+      (kw_create))
+    (kw_function)
+    fnc_name: (identifier)
+    (parameter_declaration
+      (parameter_declaration_element
+        name: (identifier)
+        type: (datatype
+          (kw_number))))
+    (return_declaration
+      (kw_return)
+      type: (datatype
+        (kw_number)))
+    (kw_parallel_enable)
+    (kw_aggregate)
+    (kw_using)
+    (referenced_element
+      ref_name: (identifier)))
+  (create_function
+    (create_obj
+      (kw_create))
+    (kw_function)
+    fnc_name: (identifier)
+    (return_declaration
+      (kw_return)
+      type: (datatype
+        (kw_varchar2)))
+    (kw_sql_macro)
+    (kw_is)
+    (body
+      (kw_begin)
+      (statement
+        (return_statement
+          (kw_return)
+          (expression
+            (literal_string))))
+      (end_obj_named
+        (kw_end)))))
+
+================================================================================
+Java, C and JavaScript call specifications
+================================================================================
+
+create function f(a varchar2) return varchar2 as language java name 'A.f(java.lang.String) return java.lang.String';
+/
+create procedure p(a raw) as language c library l name "p" with context parameters (context, a length, return);
+/
+create function j(a varchar2) return varchar2 as mle language javascript {{ return a + "}"; }};
+/
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (create_function
+    (create_obj
+      (kw_create))
+    (kw_function)
+    fnc_name: (identifier)
+    (parameter_declaration
+      (parameter_declaration_element
+        name: (identifier)
+        type: (datatype
+          (kw_varchar2))))
+    (return_declaration
+      (kw_return)
+      type: (datatype
+        (kw_varchar2)))
+    (kw_as)
+    (call_spec_ext
+      (java_declaration
+        (kw_language)
+        (kw_java)
+        (kw_name)
+        name: (literal_string))))
+  (create_procedure
+    (create_obj
+      (kw_create))
+    (kw_procedure)
+    prc_name: (identifier)
+    (parameter_declaration
+      (parameter_declaration_element
+        name: (identifier)
+        type: (datatype
+          (kw_raw))))
+    (kw_as)
+    (call_spec_ext
+      (c_declaration
+        (kw_language)
+        (kw_c)
+        (library_name
+          (kw_library)
+          library: (identifier))
+        (name_name
+          (kw_name)
+          (identifier))
+        (with_context
+          (kw_with)
+          (kw_context))
+        (external_parameters
+          (kw_parameters)
+          (external_parameter
+            (kw_context))
+          (external_parameter
+            (identifier)
+            (external_parameter_property
+              (kw_length)))
+          (external_parameter
+            (kw_return))))))
+  (create_function
+    (create_obj
+      (kw_create))
+    (kw_function)
+    fnc_name: (identifier)
+    (parameter_declaration
+      (parameter_declaration_element
+        name: (identifier)
+        type: (datatype
+          (kw_varchar2))))
+    (return_declaration
+      (kw_return)
+      type: (datatype
+        (kw_varchar2)))
+    (kw_as)
+    (call_spec_ext
+      (mle_declaration
+        (kw_mle)
+        (kw_language)
+        (identifier)
+        (mle_source)))))
+
+================================================================================
+Conditional compilation
+================================================================================
+
+create or replace package body p is
+  $if $$debug and dbms_db_version.version >= 19 $then
+  g_debug boolean := true;
+  $else
+  g_debug boolean := false;
+  $end
+  procedure x is
+  begin
+    $if $$debug $then log('x'); $end
+    null;
+  end;
+end;
+/
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (create_package_body
+    (create_obj
+      (kw_create)
+      (kw_or)
+      (kw_replace))
+    (kw_package)
+    (kw_body)
+    package_name: (identifier)
+    (kw_is)
+    (conditional_compilation)
+    (item_declaration
+      name: (identifier)
+      type: (datatype
+        (kw_boolean))
+      (default_expression
+        value: (expression
+          (kw_true))))
+    (conditional_compilation)
+    (item_declaration
+      name: (identifier)
+      type: (datatype
+        (kw_boolean))
+      (default_expression
+        value: (expression
+          (kw_false))))
+    (conditional_compilation)
+    (procedure_definition
+      (kw_procedure)
+      prc_name: (identifier)
+      (kw_is)
+      (body
+        (kw_begin)
+        (conditional_compilation)
+        (statement
+          (ref_call
+            (referenced_element
+              ref_name: (identifier))
+            (parameter
+              (parameter_element
+                (parameter_value
+                  (expression
+                    (literal_string)))))))
+        (conditional_compilation)
+        (statement
+          (null_statement
+            (kw_null)))
+        (end_obj_named
+          (kw_end))))
+    (end_obj_named
+      (kw_end))))
+
+================================================================================
+Object type specification
+================================================================================
+
+create or replace type t_circle force under hr.t_shape (
+  radius number,
+  constructor function t_circle(self in out nocopy t_circle, radius number) return self as result,
+  overriding member function area return number,
+  static procedure draw(c t_circle),
+  not instantiable not final member procedure scale(f number),
+  map member function to_number return number
+) not final;
+/
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (create_type
+    (create_obj
+      (kw_create)
+      (kw_or)
+      (kw_replace))
+    (kw_type)
+    (plsql_type_source
+      type_name: (identifier)
+      (kw_force)
+      (kw_under)
+      (referenced_element
+        ref_name_parent: (identifier)
+        ref_name: (identifier))
+      (field_definition
+        name: (identifier)
+        type: (datatype
+          (kw_number)))
+      (element_spec_constructor_spec
+        (kw_constructor)
+        (kw_function)
+        name: (identifier)
+        (parameter_declaration
+          (parameter_declaration_element
+            name: (kw_self)
+            (kw_in)
+            (kw_out)
+            (kw_nocopy)
+            type: (datatype
+              (referenced_element
+                ref_name: (identifier))))
+          (parameter_declaration_element
+            name: (identifier)
+            type: (datatype
+              (kw_number))))
+        (kw_return)
+        (kw_self)
+        (kw_as)
+        (kw_result))
+      (element_spec_subprogram_spec
+        (inheritance_clause
+          (kw_overriding))
+        (kw_member)
+        (element_spec_function_spec
+          (kw_function)
+          fnc_name: (identifier)
+          (return_declaration
+            (kw_return)
+            type: (datatype
+              (kw_number)))))
+      (element_spec_subprogram_spec
+        (kw_static)
+        (element_spec_procedure_spec
+          (kw_procedure)
+          prc_name: (identifier)
+          (parameter_declaration
+            (parameter_declaration_element
+              name: (identifier)
+              type: (datatype
+                (referenced_element
+                  ref_name: (identifier)))))))
+      (element_spec_subprogram_spec
+        (inheritance_clause
+          (kw_not)
+          (kw_instantiable))
+        (inheritance_clause
+          (kw_not)
+          (kw_final))
+        (kw_member)
+        (element_spec_procedure_spec
+          (kw_procedure)
+          prc_name: (identifier)
+          (parameter_declaration
+            (parameter_declaration_element
+              name: (identifier)
+              type: (datatype
+                (kw_number))))))
+      (element_spec_map_order_function_spec
+        (kw_map)
+        (kw_member)
+        (element_spec_function_spec
+          (kw_function)
+          fnc_name: (identifier)
+          (return_declaration
+            (kw_return)
+            type: (datatype
+              (kw_number)))))
+      (inheritance_clause
+        (kw_not)
+        (kw_final)))))
+
+================================================================================
+Collection types
+================================================================================
+
+create type t_names as table of varchar2(100);
+/
+create type t_ids is varray(10) of number not null;
+/
+create type t_later;
+/
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (create_type
+    (create_obj
+      (kw_create))
+    (kw_type)
+    (plsql_type_source
+      type_name: (identifier)
+      (kw_as)
+      (type_definition_nested_table
+        (kw_table)
+        (kw_of)
+        element_type: (datatype
+          (kw_varchar2)
+          (number)))))
+  (create_type
+    (create_obj
+      (kw_create))
+    (kw_type)
+    (plsql_type_source
+      type_name: (identifier)
+      (kw_is)
+      (type_definition_varray
+        (kw_varray)
+        (number)
+        (kw_of)
+        element_type: (datatype
+          (kw_number))
+        (kw_not)
+        (kw_null))))
+  (create_type
+    (create_obj
+      (kw_create))
+    (kw_type)
+    (plsql_type_source
+      type_name: (identifier))))
+
+================================================================================
+Object type body
+================================================================================
+
+create or replace type body t_circle is
+  constructor function t_circle(self in out nocopy t_circle, radius number) return self as result is
+  begin
+    self.radius := radius;
+    return;
+  end;
+  overriding member function area return number is
+  begin
+    return 3.14 * radius ** 2;
+  end area;
+  static procedure draw(c t_circle) is
+  begin
+    (c as t_shape).draw();
+  end;
+end;
+/
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (create_type_body
+    (create_obj
+      (kw_create)
+      (kw_or)
+      (kw_replace))
+    (kw_type)
+    (kw_body)
+    type_name: (identifier)
+    (kw_is)
+    (constructor_definition_in_body
+      (kw_constructor)
+      (kw_function)
+      name: (identifier)
+      (parameter_declaration
+        (parameter_declaration_element
+          name: (kw_self)
+          (kw_in)
+          (kw_out)
+          (kw_nocopy)
+          type: (datatype
+            (referenced_element
+              ref_name: (identifier))))
+        (parameter_declaration_element
+          name: (identifier)
+          type: (datatype
+            (kw_number))))
+      (kw_return)
+      (kw_self)
+      (kw_as)
+      (kw_result)
+      (kw_is)
+      (body
+        (kw_begin)
+        (statement
+          (assignment_statement
+            left: (referenced_element
+              ref_name_parent: (identifier)
+              ref_name: (identifier))
+            right: (expression
+              (referenced_element
+                ref_name: (identifier)))))
+        (statement
+          (return_statement
+            (kw_return)))
+        (end_obj_named
+          (kw_end))))
+    (function_definition
+      (kw_overriding)
+      (kw_member)
+      (kw_function)
+      fnc_name: (identifier)
+      (return_declaration
+        (kw_return)
+        type: (datatype
+          (kw_number)))
+      (kw_is)
+      (body
+        (kw_begin)
+        (statement
+          (return_statement
+            (kw_return)
+            (expression
+              (binary_expression
+                left: (float)
+                right: (binary_expression
+                  left: (referenced_element
+                    ref_name: (identifier))
+                  right: (number))))))
+        (end_obj_named
+          (kw_end)
+          name: (identifier))))
+    (procedure_definition
+      (kw_static)
+      (kw_procedure)
+      prc_name: (identifier)
+      (parameter_declaration
+        (parameter_declaration_element
+          name: (identifier)
+          type: (datatype
+            (referenced_element
+              ref_name: (identifier)))))
+      (kw_is)
+      (body
+        (kw_begin)
+        (statement
+          (expression
+            (referenced_element
+              ref_name: (identifier)))
+          (kw_as)
+          (datatype
+            (referenced_element
+              ref_name: (identifier)))
+          (referenced_element
+            ref_name: (identifier))
+          (parameter))
+        (end_obj_named
+          (kw_end))))
+    (end_obj_named
+      (kw_end))))

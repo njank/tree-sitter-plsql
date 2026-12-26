@@ -1,15 +1,35 @@
 {
+  "$schema": "https://tree-sitter.github.io/tree-sitter/assets/schemas/config.schema.json",
   "grammars": [
     {
       "name": "plsql",
+      "camelcase": "PlSql",
+      "title": "PL/SQL",
       "scope": "source.plsql",
-      "file-types": ["pks", "pkb", "prc", "fct", "tps", "tpb", "trg"]
+      "path": ".",
+      "file-types": ["pks", "pkb", "pkg", "prc", "fct", "fnc", "tps", "tpb", "trg", "vw", "view", "plsql", "plb"],
+      "highlights": "queries/highlights.scm",
+      "injections": "queries/injections.scm",
+      "locals": "queries/locals.scm",
+      "tags": "queries/tags.scm",
+      "injection-regex": "^(plsql|pl/sql|oracle)$"
     }
   ],
   "metadata": {
-    "version": "0.1.0",
+    "version": "0.1.1",
     "license": "MIT",
-    "description": "PL/SQL grammar for tree-sitter",
+    "description": "PL/SQL grammar for Tree-sitter: a fast, error-tolerant parser for Oracle PL/SQL, SQL and SQL*Plus",
+    "authors": [{ "name": "Niklas Jank" }],
     "links": { "repository": "https://github.com/njank/tree-sitter-plsql" }
+  },
+  "bindings": {
+    "c": false,
+    "go": false,
+    "java": false,
+    "node": true,
+    "python": true,
+    "rust": true,
+    "swift": false,
+    "zig": false
   }
 }

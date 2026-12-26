@@ -1,0 +1,24 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: npm install
+      - name: Check that src/ matches grammar.js
+        run: npx tree-sitter generate && git diff --exit-code src
+      - run: npx tree-sitter test
+      - name: Test the Python package and the queries
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install ".[core]"
+          .venv/bin/python -m unittest discover -s bindings/python/tests

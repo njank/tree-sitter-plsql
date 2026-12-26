@@ -1,0 +1,25 @@
+[
+  (create_package)
+  (create_package_body)
+  (create_type_body)
+  (create_procedure)
+  (create_function)
+  (create_trigger)
+  (procedure_definition)
+  (function_definition)
+  (constructor_definition_in_body)
+  (cursor_definition)
+  (plsql_block)
+  (for_loop_statement)
+  (forall_statement)
+] @local.scope
+
+(parameter_declaration_element name: (identifier) @local.definition)
+(cursor_declaration_parameter name: (identifier) @local.definition)
+(item_declaration name: (identifier) @local.definition)
+(exception_declaration name: (identifier) @local.definition)
+(cursor_definition name: (identifier) @local.definition)
+(iterator name: (identifier) @local.definition)
+(forall_statement name: (identifier) @local.definition)
+
+(referenced_element . (identifier) @local.reference)

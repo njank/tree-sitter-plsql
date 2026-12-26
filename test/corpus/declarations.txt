@@ -1,0 +1,727 @@
+================================================================================
+Variables and constants
+================================================================================
+
+declare
+  a number;
+  b number(10, 2) not null := 0;
+  c constant varchar2(30 char) default 'x';
+  d employees.salary%type;
+  e employees%rowtype;
+  f hr.employees.salary%type := 1;
+begin
+  null;
+end;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plsql_block
+    (kw_declare)
+    (item_declaration
+      name: (identifier)
+      type: (datatype
+        (kw_number)))
+    (item_declaration
+      name: (identifier)
+      type: (datatype
+        (kw_number)
+        (number)
+        (number))
+      (kw_not)
+      (kw_null)
+      (default_expression
+        value: (expression
+          (number))))
+    (item_declaration
+      name: (identifier)
+      (kw_constant)
+      type: (datatype
+        (kw_varchar2)
+        (number)
+        (byte_char
+          (kw_char)))
+      (default_expression
+        (kw_default)
+        value: (expression
+          (literal_string))))
+    (item_declaration
+      name: (identifier)
+      type: (datatype
+        (referenced_element
+          ref_name_parent: (identifier)
+          ref_name: (identifier))
+        (kw_datatype_type)))
+    (item_declaration
+      name: (identifier)
+      type: (datatype
+        (referenced_element
+          ref_name: (identifier))
+        (kw_datatype_rowtype)))
+    (item_declaration
+      name: (identifier)
+      type: (datatype
+        (referenced_element
+          ref_name_parent: (identifier)
+          ref_name_parent: (identifier)
+          ref_name: (identifier))
+        (kw_datatype_type))
+      (default_expression
+        value: (expression
+          (number))))
+    (kw_begin)
+    (statement
+      (null_statement
+        (kw_null)))
+    (end_obj_named
+      (kw_end))))
+
+================================================================================
+REF types
+================================================================================
+
+declare
+  a ref t_person;
+  b ref hr.t_person;
+begin
+  null;
+end;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plsql_block
+    (kw_declare)
+    (item_declaration
+      name: (identifier)
+      type: (datatype
+        (kw_ref)
+        (referenced_element
+          ref_name: (identifier))))
+    (item_declaration
+      name: (identifier)
+      type: (datatype
+        (kw_ref)
+        (referenced_element
+          ref_name_parent: (identifier)
+          ref_name: (identifier))))
+    (kw_begin)
+    (statement
+      (null_statement
+        (kw_null)))
+    (end_obj_named
+      (kw_end))))
+
+================================================================================
+Types with two and three parts
+================================================================================
+
+declare
+  a dbms_sql.varchar2_table;
+  b sys.dbms_aq.message_properties_t;
+  c hr.emp_pkg.t_emp;
+  d sys.dbms_aq.message_properties_t := null;
+  procedure p(m in out nocopy sys.dbms_aq.message_properties_t);
+begin
+  null;
+end;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plsql_block
+    (kw_declare)
+    (item_declaration
+      name: (identifier)
+      type: (datatype
+        (referenced_element
+          ref_name_parent: (identifier)
+          ref_name: (identifier))))
+    (item_declaration
+      name: (identifier)
+      type: (datatype
+        (kw_sys)
+        (identifier)
+        (identifier)))
+    (item_declaration
+      name: (identifier)
+      type: (datatype
+        (referenced_element
+          ref_name_parent: (identifier)
+          ref_name_parent: (identifier)
+          ref_name: (identifier))))
+    (item_declaration
+      name: (identifier)
+      type: (datatype
+        (kw_sys)
+        (identifier)
+        (identifier))
+      (default_expression
+        value: (expression
+          (kw_null))))
+    (procedure_declaration
+      (kw_procedure)
+      prc_name: (identifier)
+      (parameter_declaration
+        (parameter_declaration_element
+          name: (identifier)
+          (kw_in)
+          (kw_out)
+          (kw_nocopy)
+          type: (datatype
+            (kw_sys)
+            (identifier)
+            (identifier)))))
+    (kw_begin)
+    (statement
+      (null_statement
+        (kw_null)))
+    (end_obj_named
+      (kw_end))))
+
+================================================================================
+Built-in datatypes
+================================================================================
+
+declare
+  a pls_integer;
+  b long raw;
+  c double precision;
+  d timestamp(6) with local time zone;
+  e interval day(2) to second(6);
+  f national character varying(10);
+  g sys_refcursor;
+  h xmltype;
+  i varchar2(10) character set any_cs;
+  j sys.xmltype;
+  k vector(3, float32);
+begin
+  null;
+end;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plsql_block
+    (kw_declare)
+    (item_declaration
+      name: (identifier)
+      type: (datatype
+        (kw_pls_integer)))
+    (item_declaration
+      name: (identifier)
+      type: (datatype
+        (kw_long)
+        (kw_raw)))
+    (item_declaration
+      name: (identifier)
+      type: (datatype
+        (kw_double)
+        (kw_precision)))
+    (item_declaration
+      name: (identifier)
+      type: (datatype
+        (kw_timestamp)
+        (number)
+        (kw_with)
+        (kw_local)
+        (kw_time)
+        (kw_zone)))
+    (item_declaration
+      name: (identifier)
+      type: (datatype
+        (kw_interval)
+        (kw_day)
+        (number)
+        (kw_to)
+        (kw_second)
+        (number)))
+    (item_declaration
+      name: (identifier)
+      type: (datatype
+        (kw_national)
+        (kw_character)
+        (kw_varying)
+        (number)))
+    (item_declaration
+      name: (identifier)
+      type: (datatype
+        (kw_refcursor)))
+    (item_declaration
+      name: (identifier)
+      type: (datatype
+        (kw_xmltype)))
+    (item_declaration
+      name: (identifier)
+      type: (datatype
+        (kw_varchar2)
+        (number)
+        (character_set
+          (kw_character)
+          (kw_set)
+          (referenced_element
+            ref_name: (identifier)))))
+    (item_declaration
+      name: (identifier)
+      type: (datatype
+        (kw_sys)
+        (identifier)))
+    (item_declaration
+      name: (identifier)
+      type: (datatype
+        (kw_vector)
+        (number)
+        (identifier)))
+    (kw_begin)
+    (statement
+      (null_statement
+        (kw_null)))
+    (end_obj_named
+      (kw_end))))
+
+================================================================================
+Records
+================================================================================
+
+declare
+  type t_emp is record (
+    id number not null := 1,
+    name employees.name%type default 'x',
+    address t_address
+  );
+begin
+  null;
+end;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plsql_block
+    (kw_declare)
+    (type_definition_record
+      (kw_type)
+      type_rec_name: (identifier)
+      (kw_is)
+      (kw_record)
+      (field_definition
+        name: (identifier)
+        type: (datatype
+          (kw_number))
+        (kw_not)
+        (kw_null)
+        (default_expression
+          value: (expression
+            (number))))
+      (field_definition
+        name: (identifier)
+        type: (datatype
+          (referenced_element
+            ref_name_parent: (identifier)
+            ref_name: (identifier))
+          (kw_datatype_type))
+        (default_expression
+          (kw_default)
+          value: (expression
+            (literal_string))))
+      (field_definition
+        name: (identifier)
+        type: (datatype
+          (referenced_element
+            ref_name: (identifier)))))
+    (kw_begin)
+    (statement
+      (null_statement
+        (kw_null)))
+    (end_obj_named
+      (kw_end))))
+
+================================================================================
+Collections
+================================================================================
+
+declare
+  type t_a is table of varchar2(10) index by pls_integer;
+  type t_b is table of employees%rowtype;
+  type t_c is varray(10) of number not null;
+  type t_d is table of t_a index by varchar2(30);
+begin
+  null;
+end;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plsql_block
+    (kw_declare)
+    (type_definition_collection
+      (kw_type)
+      type_collection_name: (identifier)
+      (kw_is)
+      (type_definition_assoc_array
+        (kw_table)
+        (kw_of)
+        element_type: (datatype
+          (kw_varchar2)
+          (number))
+        (kw_index)
+        (kw_by)
+        index_type: (type_definition_assoc_array_datatypes
+          (kw_pls_integer))))
+    (type_definition_collection
+      (kw_type)
+      type_collection_name: (identifier)
+      (kw_is)
+      (type_definition_nested_table
+        (kw_table)
+        (kw_of)
+        element_type: (datatype
+          (referenced_element
+            ref_name: (identifier))
+          (kw_datatype_rowtype))))
+    (type_definition_collection
+      (kw_type)
+      type_collection_name: (identifier)
+      (kw_is)
+      (type_definition_varray
+        (kw_varray)
+        (number)
+        (kw_of)
+        element_type: (datatype
+          (kw_number))
+        (kw_not)
+        (kw_null)))
+    (type_definition_collection
+      (kw_type)
+      type_collection_name: (identifier)
+      (kw_is)
+      (type_definition_assoc_array
+        (kw_table)
+        (kw_of)
+        element_type: (datatype
+          (referenced_element
+            ref_name: (identifier)))
+        (kw_index)
+        (kw_by)
+        index_type: (type_definition_assoc_array_datatypes
+          (kw_varchar2)
+          (number))))
+    (kw_begin)
+    (statement
+      (null_statement
+        (kw_null)))
+    (end_obj_named
+      (kw_end))))
+
+================================================================================
+Subtypes
+================================================================================
+
+declare
+  subtype t_name is varchar2(30) not null;
+  subtype t_sign is pls_integer range -1 .. 1;
+begin
+  null;
+end;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plsql_block
+    (kw_declare)
+    (type_definition_sub
+      (kw_subtype)
+      subtype_name: (identifier)
+      (kw_is)
+      type: (datatype
+        (kw_varchar2)
+        (number))
+      (kw_not)
+      (kw_null))
+    (type_definition_sub
+      (kw_subtype)
+      subtype_name: (identifier)
+      (kw_is)
+      type: (datatype
+        (kw_pls_integer))
+      (type_range
+        (kw_range)
+        (number)
+        (number)))
+    (kw_begin)
+    (statement
+      (null_statement
+        (kw_null)))
+    (end_obj_named
+      (kw_end))))
+
+================================================================================
+Cursors
+================================================================================
+
+declare
+  cursor c_all is select * from employees;
+  cursor c_dept(p_id number, p_day in date default sysdate) return employees%rowtype is
+    select * from employees where department_id = p_id for update;
+  cursor c_spec return employees%rowtype;
+  type t_cur is ref cursor return employees%rowtype;
+  type t_any is ref cursor;
+begin
+  null;
+end;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plsql_block
+    (kw_declare)
+    (cursor_definition
+      (kw_cursor)
+      name: (identifier)
+      (kw_is)
+      (sql_statement_select
+        (kw_select)
+        (select_list
+          (select_list_element
+            (kw_asterisk)))
+        (kw_from)
+        (table_list
+          (table_list_element
+            (referenced_element
+              ref_name: (identifier))))))
+    (cursor_definition
+      (kw_cursor)
+      name: (identifier)
+      (cursor_declaration_parameters
+        (cursor_declaration_parameter
+          name: (identifier)
+          type: (datatype
+            (kw_number)))
+        (cursor_declaration_parameter
+          name: (identifier)
+          (kw_in)
+          type: (datatype
+            (kw_date))
+          (default_expression
+            (kw_default)
+            value: (expression
+              (referenced_element
+                ref_name: (identifier))))))
+      (kw_return)
+      return_type: (datatype
+        (referenced_element
+          ref_name: (identifier))
+        (kw_datatype_rowtype))
+      (kw_is)
+      (sql_statement_select
+        (kw_select)
+        (select_list
+          (select_list_element
+            (kw_asterisk)))
+        (kw_from)
+        (table_list
+          (table_list_element
+            (referenced_element
+              ref_name: (identifier))))
+        (where_clause
+          (kw_where)
+          (expression
+            (binary_expression
+              left: (referenced_element
+                ref_name: (identifier))
+              right: (referenced_element
+                ref_name: (identifier)))))
+        (for_update_clause
+          (kw_for)
+          (kw_update))))
+    (cursor_definition
+      (kw_cursor)
+      name: (identifier)
+      (kw_return)
+      return_type: (datatype
+        (referenced_element
+          ref_name: (identifier))
+        (kw_datatype_rowtype)))
+    (type_definition_ref_cursor
+      (kw_type)
+      ref_cursor_name: (identifier)
+      (kw_is)
+      (kw_ref)
+      (kw_cursor)
+      (type_definition_ref_cursor_return
+        (kw_return)
+        (datatype
+          (referenced_element
+            ref_name: (identifier))
+          (kw_datatype_rowtype))))
+    (type_definition_ref_cursor
+      (kw_type)
+      ref_cursor_name: (identifier)
+      (kw_is)
+      (kw_ref)
+      (kw_cursor))
+    (kw_begin)
+    (statement
+      (null_statement
+        (kw_null)))
+    (end_obj_named
+      (kw_end))))
+
+================================================================================
+Exceptions and pragmas
+================================================================================
+
+declare
+  e_locked exception;
+  pragma exception_init(e_locked, -54);
+  pragma autonomous_transaction;
+  pragma inline(f, 'YES');
+  pragma udf;
+begin
+  null;
+end;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plsql_block
+    (kw_declare)
+    (exception_declaration
+      name: (identifier)
+      (kw_exception))
+    (pragma_declaration
+      (kw_pragma)
+      (kw_exception_init)
+      (identifier)
+      (expression
+        (unary_expression
+          operand: (number))))
+    (pragma_declaration
+      (kw_pragma)
+      (kw_autonomous_transaction))
+    (pragma_declaration
+      (kw_pragma)
+      (kw_inline)
+      (expression
+        (referenced_element
+          ref_name: (identifier)))
+      (expression
+        (literal_string)))
+    (pragma_declaration
+      (kw_pragma)
+      (identifier))
+    (kw_begin)
+    (statement
+      (null_statement
+        (kw_null)))
+    (end_obj_named
+      (kw_end))))
+
+================================================================================
+Nested subprograms
+================================================================================
+
+declare
+  procedure p;
+  function f(a number) return number;
+  procedure p is
+  begin
+    null;
+  end p;
+  function f(a number) return number is
+    b number;
+  begin
+    return a;
+  end;
+begin
+  p;
+end;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plsql_block
+    (kw_declare)
+    (procedure_declaration
+      (kw_procedure)
+      prc_name: (identifier))
+    (function_declaration
+      (kw_function)
+      fnc_name: (identifier)
+      (parameter_declaration
+        (parameter_declaration_element
+          name: (identifier)
+          type: (datatype
+            (kw_number))))
+      (return_declaration
+        (kw_return)
+        type: (datatype
+          (kw_number))))
+    (procedure_definition
+      (kw_procedure)
+      prc_name: (identifier)
+      (kw_is)
+      (body
+        (kw_begin)
+        (statement
+          (null_statement
+            (kw_null)))
+        (end_obj_named
+          (kw_end)
+          name: (identifier))))
+    (function_definition
+      (kw_function)
+      fnc_name: (identifier)
+      (parameter_declaration
+        (parameter_declaration_element
+          name: (identifier)
+          type: (datatype
+            (kw_number))))
+      (return_declaration
+        (kw_return)
+        type: (datatype
+          (kw_number)))
+      (kw_is)
+      (item_declaration
+        name: (identifier)
+        type: (datatype
+          (kw_number)))
+      (body
+        (kw_begin)
+        (statement
+          (return_statement
+            (kw_return)
+            (expression
+              (referenced_element
+                ref_name: (identifier)))))
+        (end_obj_named
+          (kw_end))))
+    (kw_begin)
+    (statement
+      (referenced_element
+        ref_name: (identifier)))
+    (end_obj_named
+      (kw_end))))
+
+================================================================================
+A snippet of declarations
+================================================================================
+
+a number;
+procedure p(x in number);
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (item_declaration
+    name: (identifier)
+    type: (datatype
+      (kw_number)))
+  (procedure_declaration
+    (kw_procedure)
+    prc_name: (identifier)
+    (parameter_declaration
+      (parameter_declaration_element
+        name: (identifier)
+        (kw_in)
+        type: (datatype
+          (kw_number))))))

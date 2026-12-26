@@ -1,19 +1,17 @@
-try {
-  module.exports = require("../../build/Release/tree_sitter_plsql_binding");
-} catch (error1) {
-  if (error1.code !== 'MODULE_NOT_FOUND') {
-    throw error1;
-  }
-  try {
-    module.exports = require("../../build/Debug/tree_sitter_plsql_binding");
-  } catch (error2) {
-    if (error2.code !== 'MODULE_NOT_FOUND') {
-      throw error2;
-    }
-    throw error1
-  }
+const { readFileSync } = require("fs");
+const { join } = require("path");
+
+const root = join(__dirname, "..", "..");
+
+const binding = require("node-gyp-build")(root);
+
+binding.nodeTypeInfo = require("../../src/node-types.json");
+
+for (const name of ["highlights", "injections", "locals", "tags"]) {
+  Object.defineProperty(binding, `${name.toUpperCase()}_QUERY`, {
+    enumerable: true,
+    get: () => readFileSync(join(root, "queries", `${name}.scm`), "utf8"),
+  });
 }
 
-try {
-  module.exports.nodeTypeInfo = require("../../src/node-types.json");
-} catch (_) {}
+module.exports = binding;

@@ -1,28 +1,66 @@
 {
   "name": "tree-sitter-plsql",
-  "version": "0.0.1",
-  "description": "Oracle plsql grammar for tree-sitter",
-  "main": "bindings/node",
-  "keywords": [
-    "parser",
-    "plsql"
-  ],
+  "version": "0.1.1",
+  "description": "PL/SQL grammar for Tree-sitter: a fast, error-tolerant parser for Oracle PL/SQL, SQL and SQL*Plus",
   "repository": {
     "type": "git",
-    "url": "https://github.com/njank/tree-sitter-plsql"
+    "url": "git+https://github.com/njank/tree-sitter-plsql.git"
   },
+  "homepage": "https://github.com/njank/tree-sitter-plsql#readme",
+  "bugs": "https://github.com/njank/tree-sitter-plsql/issues",
+  "license": "MIT",
   "author": "Niklas Jank",
   "contributors": [
     "Andreas Maier <andreas.maier.de@gmail.com>"
   ],
-  "license": "MIT",
+  "main": "bindings/node",
+  "types": "bindings/node",
+  "keywords": [
+    "tree-sitter",
+    "tree-sitter-grammar",
+    "plsql",
+    "pl/sql",
+    "oracle",
+    "sql",
+    "sqlplus",
+    "parser",
+    "grammar",
+    "syntax-highlighting",
+    "static-analysis"
+  ],
+  "files": [
+    "grammar.js",
+    "tree-sitter.json",
+    "binding.gyp",
+    "prebuilds/**",
+    "bindings/node/*",
+    "queries/*",
+    "src/**",
+    "*.wasm"
+  ],
   "dependencies": {
-    "nan": "^2.17.0"
+    "node-addon-api": "^8.5.0",
+    "node-gyp-build": "^4.8.4"
   },
   "devDependencies": {
-    "tree-sitter-cli": "^0.20.7"
+    "prebuildify": "^6.0.1",
+    "tree-sitter": "^0.25.0",
+    "tree-sitter-cli": "0.27.3"
+  },
+  "peerDependencies": {
+    "tree-sitter": "^0.25.0"
+  },
+  "peerDependenciesMeta": {
+    "tree-sitter": {
+      "optional": true
+    }
   },
   "scripts": {
-    "test": "tree-sitter test"
+    "install": "node-gyp-build",
+    "generate": "tree-sitter generate",
+    "test": "tree-sitter test",
+    "test:binding": "node --test bindings/node/*_test.js",
+    "prestart": "tree-sitter build --wasm",
+    "start": "tree-sitter playground"
   }
 }

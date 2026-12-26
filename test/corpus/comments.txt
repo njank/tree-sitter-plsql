@@ -1,0 +1,97 @@
+================================================================================
+Comments between tokens
+================================================================================
+
+create /* a */ or replace -- b
+procedure p /** doc * / **/ is
+begin -- c
+  /* d */ null; --
+end;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (create_procedure
+    (create_obj
+      (kw_create)
+      (comment_ml)
+      (kw_or)
+      (kw_replace))
+    (comment_sl)
+    (kw_procedure)
+    prc_name: (identifier)
+    (comment_ml)
+    (kw_is)
+    (body
+      (kw_begin)
+      (comment_sl)
+      (comment_ml)
+      (statement
+        (null_statement
+          (kw_null)))
+      (comment_sl)
+      (end_obj_named
+        (kw_end)))))
+
+================================================================================
+Hints are comments
+================================================================================
+
+select /*+ index(e) */ --+ full(e)
+  1 from e;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (sql_statement_select
+      (kw_select)
+      (comment_ml)
+      (comment_sl)
+      (select_list
+        (select_list_element
+          (expression
+            (number))))
+      (kw_from)
+      (table_list
+        (table_list_element
+          (referenced_element
+            ref_name: (identifier)))))))
+
+================================================================================
+Division and multiplication next to comments
+================================================================================
+
+begin
+  x := a / b /* c */ * d - e --f
+    -g;
+end;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plsql_block
+    (kw_begin)
+    (statement
+      (assignment_statement
+        left: (referenced_element
+          ref_name: (identifier))
+        right: (expression
+          (binary_expression
+            left: (binary_expression
+              left: (binary_expression
+                left: (binary_expression
+                  left: (referenced_element
+                    ref_name: (identifier))
+                  right: (referenced_element
+                    ref_name: (identifier)))
+                (comment_ml)
+                right: (referenced_element
+                  ref_name: (identifier)))
+              right: (referenced_element
+                ref_name: (identifier)))
+            (comment_sl)
+            right: (referenced_element
+              ref_name: (identifier))))))
+    (end_obj_named
+      (kw_end))))

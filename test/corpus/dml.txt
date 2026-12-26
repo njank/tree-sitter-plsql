@@ -1,0 +1,1022 @@
+================================================================================
+Insert
+================================================================================
+
+insert into employees values (1, 'A', default);
+insert into hr.employees e (e.id, name) values (1, 'A') returning id into :id;
+insert into t (a) select 1 from dual log errors into err_t ('x') reject limit unlimited;
+insert into t values (1), (2);
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (sql_statement_insert
+      (kw_insert)
+      (single_table_insert
+        (kw_into)
+        (referenced_element
+          ref_name: (identifier))
+        (values_clause
+          (kw_values)
+          (expression
+            (number))
+          (expression
+            (literal_string))
+          (kw_default)))))
+  (statement
+    (sql_statement_insert
+      (kw_insert)
+      (single_table_insert
+        (kw_into)
+        (referenced_element
+          ref_name_parent: (identifier)
+          ref_name: (identifier))
+        alias: (identifier)
+        (insert_column
+          (identifier)
+          (identifier))
+        (insert_column
+          (identifier))
+        (values_clause
+          (kw_values)
+          (expression
+            (number))
+          (expression
+            (literal_string)))
+        (kw_returning)
+        (expression
+          (referenced_element
+            ref_name: (identifier)))
+        (into_clause
+          (kw_into)
+          (referenced_element_repeat
+            (host_variable
+              (identifier)))))))
+  (statement
+    (sql_statement_insert
+      (kw_insert)
+      (single_table_insert
+        (kw_into)
+        (referenced_element
+          ref_name: (identifier))
+        (insert_column
+          (identifier))
+        (kw_select)
+        (select_list
+          (select_list_element
+            (expression
+              (number))))
+        (kw_from)
+        (table_list
+          (table_list_element
+            (referenced_element
+              ref_name: (identifier))))
+        (kw_log)
+        (kw_errors)
+        (kw_into)
+        (referenced_element
+          ref_name: (identifier))
+        (expression
+          (literal_string))
+        (kw_reject)
+        (kw_limit)
+        (kw_unlimited))))
+  (statement
+    (sql_statement_insert
+      (kw_insert)
+      (single_table_insert
+        (kw_into)
+        (referenced_element
+          ref_name: (identifier))
+        (values_clause
+          (kw_values)
+          (expression
+            (number))
+          (expression
+            (number)))))))
+
+================================================================================
+Multi table insert
+================================================================================
+
+insert all into a (x) values (1) into b values (2) select 1 from dual;
+insert first when x > 1 then into a when x > 0 then into b (y) values (x) else into c select x from d;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (sql_statement_insert
+      (kw_insert)
+      (multi_table_insert
+        (kw_all)
+        (kw_into)
+        (referenced_element
+          ref_name: (identifier))
+        (insert_column
+          (identifier))
+        (values_clause
+          (kw_values)
+          (expression
+            (number)))
+        (kw_into)
+        (referenced_element
+          ref_name: (identifier))
+        (values_clause
+          (kw_values)
+          (expression
+            (number)))
+        (kw_select)
+        (select_list
+          (select_list_element
+            (expression
+              (number))))
+        (kw_from)
+        (table_list
+          (table_list_element
+            (referenced_element
+              ref_name: (identifier)))))))
+  (statement
+    (sql_statement_insert
+      (kw_insert)
+      (multi_table_insert
+        (kw_first)
+        (conditional_insert_clause
+          (kw_when)
+          (expression
+            (binary_expression
+              left: (referenced_element
+                ref_name: (identifier))
+              right: (number)))
+          (kw_then)
+          (kw_into)
+          (referenced_element
+            ref_name: (identifier)))
+        (conditional_insert_clause
+          (kw_when)
+          (expression
+            (binary_expression
+              left: (referenced_element
+                ref_name: (identifier))
+              right: (number)))
+          (kw_then)
+          (kw_into)
+          (referenced_element
+            ref_name: (identifier))
+          (insert_column
+            (identifier))
+          (values_clause
+            (kw_values)
+            (expression
+              (referenced_element
+                ref_name: (identifier)))))
+        (kw_else)
+        (kw_into)
+        (referenced_element
+          ref_name: (identifier))
+        (kw_select)
+        (select_list
+          (select_list_element
+            (expression
+              (referenced_element
+                ref_name: (identifier)))))
+        (kw_from)
+        (table_list
+          (table_list_element
+            (referenced_element
+              ref_name: (identifier))))))))
+
+================================================================================
+Update
+================================================================================
+
+update employees e set e.salary = salary * 2, (a, b) = (select 1, 2 from dual), c = default where id = 1 returning salary into :s;
+update t set row = r where current of c;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (sql_statement_update
+      (kw_update)
+      (referenced_element
+        ref_name: (identifier))
+      alias: (identifier)
+      (update_set_clause
+        (kw_set)
+        (update_set_clause_elements
+          left: (referenced_element
+            ref_name_parent: (identifier)
+            ref_name: (identifier))
+          right: (expression
+            (binary_expression
+              left: (referenced_element
+                ref_name: (identifier))
+              right: (number))))
+        (update_set_clause_elements
+          (update_column
+            (identifier))
+          (update_column
+            (identifier))
+          (sql_statement_select
+            (kw_select)
+            (select_list
+              (select_list_element
+                (expression
+                  (number)))
+              (select_list_element
+                (expression
+                  (number))))
+            (kw_from)
+            (table_list
+              (table_list_element
+                (referenced_element
+                  ref_name: (identifier))))))
+        (update_set_clause_elements
+          left: (referenced_element
+            ref_name: (identifier))
+          right: (kw_default)))
+      (where_clause
+        (kw_where)
+        (expression
+          (binary_expression
+            left: (referenced_element
+              ref_name: (identifier))
+            right: (number))))
+      (kw_returning)
+      (expression
+        (referenced_element
+          ref_name: (identifier)))
+      (into_clause
+        (kw_into)
+        (referenced_element_repeat
+          (host_variable
+            (identifier))))))
+  (statement
+    (sql_statement_update
+      (kw_update)
+      (referenced_element
+        ref_name: (identifier))
+      (update_set_clause
+        (kw_set)
+        (update_set_clause_elements
+          left: (referenced_element
+            ref_name: (identifier))
+          right: (expression
+            (referenced_element
+              ref_name: (identifier)))))
+      (where_clause
+        (kw_where)
+        (kw_current)
+        (kw_of)
+        (identifier)))))
+
+================================================================================
+Delete
+================================================================================
+
+delete from employees where id = 1;
+delete employees e where e.id in (select id from old) returning id bulk collect into ids;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (sql_statement_delete
+      (kw_delete)
+      (kw_from)
+      (referenced_element
+        ref_name: (identifier))
+      (where_clause
+        (kw_where)
+        (expression
+          (binary_expression
+            left: (referenced_element
+              ref_name: (identifier))
+            right: (number))))))
+  (statement
+    (sql_statement_delete
+      (kw_delete)
+      (referenced_element
+        ref_name: (identifier))
+      alias: (identifier)
+      (where_clause
+        (kw_where)
+        (expression
+          (in_expression
+            left: (referenced_element
+              ref_name_parent: (identifier)
+              ref_name: (identifier))
+            (kw_in)
+            right: (scalar_subquery
+              (kw_select)
+              (select_list
+                (select_list_element
+                  (expression
+                    (referenced_element
+                      ref_name: (identifier)))))
+              (kw_from)
+              (table_list
+                (table_list_element
+                  (referenced_element
+                    ref_name: (identifier))))))))
+      (kw_returning)
+      (expression
+        (referenced_element
+          ref_name: (identifier)))
+      (bulk_collect_into
+        (kw_bulk)
+        (kw_collect)
+        (kw_into)
+        (referenced_element_repeat
+          (referenced_element
+            ref_name: (identifier)))))))
+
+================================================================================
+Merge
+================================================================================
+
+merge into employees e
+using (select 1 id from dual) s
+on (e.id = s.id)
+when matched then
+  update set e.name = 'A' where e.x = 1
+  delete where e.x = 2
+when not matched then
+  insert (e.id, name) values (s.id, 'B') where s.id > 0
+log errors reject limit 10;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (sql_statement_merge
+      (kw_merge)
+      (kw_into)
+      (referenced_element
+        ref_name: (identifier))
+      alias: (identifier)
+      (kw_using)
+      (inline_view
+        (kw_select)
+        (select_list
+          (select_list_element
+            (expression
+              (number))
+            alias: (identifier)))
+        (kw_from)
+        (table_list
+          (table_list_element
+            (referenced_element
+              ref_name: (identifier)))))
+      alias: (identifier)
+      (kw_on)
+      (expression
+        (binary_expression
+          left: (referenced_element
+            ref_name_parent: (identifier)
+            ref_name: (identifier))
+          right: (referenced_element
+            ref_name_parent: (identifier)
+            ref_name: (identifier))))
+      (merge_update_clause
+        (kw_when)
+        (kw_matched)
+        (kw_then)
+        (kw_update)
+        (update_set_clause
+          (kw_set)
+          (update_set_clause_elements
+            left: (referenced_element
+              ref_name_parent: (identifier)
+              ref_name: (identifier))
+            right: (expression
+              (literal_string))))
+        (where_clause
+          (kw_where)
+          (expression
+            (binary_expression
+              left: (referenced_element
+                ref_name_parent: (identifier)
+                ref_name: (identifier))
+              right: (number))))
+        (kw_delete)
+        (where_clause
+          (kw_where)
+          (expression
+            (binary_expression
+              left: (referenced_element
+                ref_name_parent: (identifier)
+                ref_name: (identifier))
+              right: (number)))))
+      (merge_insert_clause
+        (kw_when)
+        (kw_not)
+        (kw_matched)
+        (kw_then)
+        (kw_insert)
+        (insert_column
+          (identifier)
+          (identifier))
+        (insert_column
+          (identifier))
+        (values_clause
+          (kw_values)
+          (expression
+            (referenced_element
+              ref_name_parent: (identifier)
+              ref_name: (identifier)))
+          (expression
+            (literal_string)))
+        (where_clause
+          (kw_where)
+          (expression
+            (binary_expression
+              left: (referenced_element
+                ref_name_parent: (identifier)
+                ref_name: (identifier))
+              right: (number)))))
+      (kw_log)
+      (kw_errors)
+      (kw_reject)
+      (kw_limit)
+      (number))))
+
+================================================================================
+DML in all containers
+================================================================================
+
+UPDATE containers(emp) e SET e.sal = 1 WHERE e.con_id = 3;
+
+DELETE FROM containers(emp) WHERE con_id = 3;
+
+INSERT INTO containers(emp) (con_id, empno) VALUES (3, 1);
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (sql_statement_update
+      (kw_update)
+      (kw_containers)
+      (referenced_element
+        ref_name: (identifier))
+      alias: (identifier)
+      (update_set_clause
+        (kw_set)
+        (update_set_clause_elements
+          left: (referenced_element
+            ref_name_parent: (identifier)
+            ref_name: (identifier))
+          right: (expression
+            (number))))
+      (where_clause
+        (kw_where)
+        (expression
+          (binary_expression
+            left: (referenced_element
+              ref_name_parent: (identifier)
+              ref_name: (identifier))
+            right: (number))))))
+  (statement
+    (sql_statement_delete
+      (kw_delete)
+      (kw_from)
+      (kw_containers)
+      (referenced_element
+        ref_name: (identifier))
+      (where_clause
+        (kw_where)
+        (expression
+          (binary_expression
+            left: (referenced_element
+              ref_name: (identifier))
+            right: (number))))))
+  (statement
+    (sql_statement_insert
+      (kw_insert)
+      (single_table_insert
+        (kw_into)
+        (kw_containers)
+        (referenced_element
+          ref_name: (identifier))
+        (insert_column
+          (identifier))
+        (insert_column
+          (identifier))
+        (values_clause
+          (kw_values)
+          (expression
+            (number))
+          (expression
+            (number)))))))
+
+================================================================================
+RETURNING into elements of collections
+================================================================================
+
+begin
+  update t set a = 1 returning id, name into rec.list(i).id, rec.list(i).name;
+  delete from t returning id bulk collect into rec.list(j).ids;
+  execute immediate stmt returning into rec.list(1).x;
+end;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plsql_block
+    (kw_begin)
+    (statement
+      (sql_statement_update
+        (kw_update)
+        (referenced_element
+          ref_name: (identifier))
+        (update_set_clause
+          (kw_set)
+          (update_set_clause_elements
+            left: (referenced_element
+              ref_name: (identifier))
+            right: (expression
+              (number))))
+        (kw_returning)
+        (expression
+          (referenced_element
+            ref_name: (identifier)))
+        (expression
+          (referenced_element
+            ref_name: (identifier)))
+        (into_clause
+          (kw_into)
+          (referenced_element_repeat
+            (ref_call
+              (referenced_element
+                ref_name_parent: (identifier)
+                ref_name: (identifier))
+              (parameter
+                (parameter_element
+                  (parameter_value
+                    (expression
+                      (referenced_element
+                        ref_name: (identifier))))))
+              (referenced_element
+                ref_name: (identifier)))
+            (ref_call
+              (referenced_element
+                ref_name_parent: (identifier)
+                ref_name: (identifier))
+              (parameter
+                (parameter_element
+                  (parameter_value
+                    (expression
+                      (referenced_element
+                        ref_name: (identifier))))))
+              (referenced_element
+                ref_name: (identifier)))))))
+    (statement
+      (sql_statement_delete
+        (kw_delete)
+        (kw_from)
+        (referenced_element
+          ref_name: (identifier))
+        (kw_returning)
+        (expression
+          (referenced_element
+            ref_name: (identifier)))
+        (bulk_collect_into
+          (kw_bulk)
+          (kw_collect)
+          (kw_into)
+          (referenced_element_repeat
+            (ref_call
+              (referenced_element
+                ref_name_parent: (identifier)
+                ref_name: (identifier))
+              (parameter
+                (parameter_element
+                  (parameter_value
+                    (expression
+                      (referenced_element
+                        ref_name: (identifier))))))
+              (referenced_element
+                ref_name: (identifier)))))))
+    (statement
+      (execute_immediate
+        (kw_execute)
+        (kw_immediate)
+        (expression
+          (referenced_element
+            ref_name: (identifier)))
+        (kw_returning)
+        (into_clause
+          (kw_into)
+          (referenced_element_repeat
+            (ref_call
+              (referenced_element
+                ref_name_parent: (identifier)
+                ref_name: (identifier))
+              (parameter
+                (parameter_element
+                  (parameter_value
+                    (expression
+                      (number)))))
+              (referenced_element
+                ref_name: (identifier)))))))
+    (end_obj_named
+      (kw_end))))
+
+================================================================================
+MERGE with RETURNING
+================================================================================
+
+merge into t using s on (t.id = s.id)
+when matched then update set a = 1
+log errors
+returning id, count(*) into x, y(1);
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (sql_statement_merge
+      (kw_merge)
+      (kw_into)
+      (referenced_element
+        ref_name: (identifier))
+      (kw_using)
+      (referenced_element
+        ref_name: (identifier))
+      (kw_on)
+      (expression
+        (binary_expression
+          left: (referenced_element
+            ref_name_parent: (identifier)
+            ref_name: (identifier))
+          right: (referenced_element
+            ref_name_parent: (identifier)
+            ref_name: (identifier))))
+      (merge_update_clause
+        (kw_when)
+        (kw_matched)
+        (kw_then)
+        (kw_update)
+        (update_set_clause
+          (kw_set)
+          (update_set_clause_elements
+            left: (referenced_element
+              ref_name: (identifier))
+            right: (expression
+              (number)))))
+      (kw_log)
+      (kw_errors)
+      (kw_returning)
+      (expression
+        (referenced_element
+          ref_name: (identifier)))
+      (expression
+        (aggregate_function_call
+          (kw_count)
+          (aggregate_function_argument
+            (kw_asterisk))))
+      (into_clause
+        (kw_into)
+        (referenced_element_repeat
+          (referenced_element
+            ref_name: (identifier))
+          (ref_call
+            (referenced_element
+              ref_name: (identifier))
+            (parameter
+              (parameter_element
+                (parameter_value
+                  (expression
+                    (number)))))))))))
+
+================================================================================
+RETURNING OLD and NEW
+================================================================================
+
+BEGIN
+  UPDATE emp SET sal = sal * 2 RETURNING OLD sal, NEW sal INTO a, b;
+  UPDATE emp e SET sal = 1 RETURNING e.sal - OLD e.sal, SUM(NEW sal - OLD sal), OLD 1, OLD "Name" INTO a, b, c, d;
+  DELETE FROM emp RETURN OLD sal BULK COLLECT INTO l;
+END;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plsql_block
+    (kw_begin)
+    (statement
+      (sql_statement_update
+        (kw_update)
+        (referenced_element
+          ref_name: (identifier))
+        (update_set_clause
+          (kw_set)
+          (update_set_clause_elements
+            left: (referenced_element
+              ref_name: (identifier))
+            right: (expression
+              (binary_expression
+                left: (referenced_element
+                  ref_name: (identifier))
+                right: (number)))))
+        (kw_returning)
+        (expression
+          (old_expression
+            (kw_old)
+            (referenced_element
+              ref_name: (identifier))))
+        (expression
+          (new_expression
+            (kw_new)
+            (referenced_element
+              ref_name: (identifier))))
+        (into_clause
+          (kw_into)
+          (referenced_element_repeat
+            (referenced_element
+              ref_name: (identifier))
+            (referenced_element
+              ref_name: (identifier))))))
+    (statement
+      (sql_statement_update
+        (kw_update)
+        (referenced_element
+          ref_name: (identifier))
+        alias: (identifier)
+        (update_set_clause
+          (kw_set)
+          (update_set_clause_elements
+            left: (referenced_element
+              ref_name: (identifier))
+            right: (expression
+              (number))))
+        (kw_returning)
+        (expression
+          (binary_expression
+            left: (referenced_element
+              ref_name_parent: (identifier)
+              ref_name: (identifier))
+            right: (old_expression
+              (kw_old)
+              (referenced_element
+                ref_name_parent: (identifier)
+                ref_name: (identifier)))))
+        (expression
+          (aggregate_function_call
+            (kw_sum)
+            (aggregate_function_argument
+              (expression
+                (binary_expression
+                  left: (new_expression
+                    (kw_new)
+                    (referenced_element
+                      ref_name: (identifier)))
+                  right: (old_expression
+                    (kw_old)
+                    (referenced_element
+                      ref_name: (identifier))))))))
+        (expression
+          (old_expression
+            (kw_old)
+            (number)))
+        (expression
+          (old_expression
+            (kw_old)
+            (referenced_element
+              ref_name: (identifier))))
+        (into_clause
+          (kw_into)
+          (referenced_element_repeat
+            (referenced_element
+              ref_name: (identifier))
+            (referenced_element
+              ref_name: (identifier))
+            (referenced_element
+              ref_name: (identifier))
+            (referenced_element
+              ref_name: (identifier))))))
+    (statement
+      (sql_statement_delete
+        (kw_delete)
+        (kw_from)
+        (referenced_element
+          ref_name: (identifier))
+        (kw_return)
+        (expression
+          (old_expression
+            (kw_old)
+            (referenced_element
+              ref_name: (identifier))))
+        (bulk_collect_into
+          (kw_bulk)
+          (kw_collect)
+          (kw_into)
+          (referenced_element_repeat
+            (referenced_element
+              ref_name: (identifier))))))
+    (end_obj_named
+      (kw_end))))
+
+================================================================================
+OLD as a name
+================================================================================
+
+BEGIN
+  UPDATE old SET old.a = old(1).a, b = old RETURNING old, old.a, old + 1 INTO x, y, z;
+  SELECT old x, old y, old.z, old FROM t old WHERE old IS NULL OR old.a = 1;
+  f(old => old, new => 1);
+END;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plsql_block
+    (kw_begin)
+    (statement
+      (sql_statement_update
+        (kw_update)
+        (referenced_element
+          ref_name: (identifier))
+        (update_set_clause
+          (kw_set)
+          (update_set_clause_elements
+            left: (referenced_element
+              ref_name_parent: (identifier)
+              ref_name: (identifier))
+            right: (expression
+              (ref_call
+                (referenced_element
+                  ref_name: (identifier))
+                (parameter
+                  (parameter_element
+                    (parameter_value
+                      (expression
+                        (number)))))
+                (referenced_element
+                  ref_name: (identifier)))))
+          (update_set_clause_elements
+            left: (referenced_element
+              ref_name: (identifier))
+            right: (expression
+              (referenced_element
+                ref_name: (identifier)))))
+        (kw_returning)
+        (expression
+          (referenced_element
+            ref_name: (identifier)))
+        (expression
+          (referenced_element
+            ref_name_parent: (identifier)
+            ref_name: (identifier)))
+        (expression
+          (binary_expression
+            left: (referenced_element
+              ref_name: (identifier))
+            right: (number)))
+        (into_clause
+          (kw_into)
+          (referenced_element_repeat
+            (referenced_element
+              ref_name: (identifier))
+            (referenced_element
+              ref_name: (identifier))
+            (referenced_element
+              ref_name: (identifier))))))
+    (statement
+      (sql_statement_select
+        (kw_select)
+        (select_list
+          (select_list_element
+            (expression
+              (referenced_element
+                ref_name: (identifier)))
+            alias: (identifier))
+          (select_list_element
+            (expression
+              (referenced_element
+                ref_name: (identifier)))
+            alias: (identifier))
+          (select_list_element
+            (expression
+              (referenced_element
+                ref_name_parent: (identifier)
+                ref_name: (identifier))))
+          (select_list_element
+            (expression
+              (referenced_element
+                ref_name: (identifier)))))
+        (kw_from)
+        (table_list
+          (table_list_element
+            (referenced_element
+              ref_name: (identifier))
+            alias: (identifier)))
+        (where_clause
+          (kw_where)
+          (expression
+            (binary_expression
+              left: (is_expression
+                left: (referenced_element
+                  ref_name: (identifier))
+                (kw_is)
+                (kw_null))
+              operator: (kw_or)
+              right: (binary_expression
+                left: (referenced_element
+                  ref_name_parent: (identifier)
+                  ref_name: (identifier))
+                right: (number)))))))
+    (statement
+      (ref_call
+        (referenced_element
+          ref_name: (identifier))
+        (parameter
+          (parameter_element
+            (parameter_name
+              (identifier))
+            (parameter_value
+              (expression
+                (referenced_element
+                  ref_name: (identifier)))))
+          (parameter_element
+            (parameter_name
+              (identifier))
+            (parameter_value
+              (expression
+                (number)))))))
+    (end_obj_named
+      (kw_end))))
+
+================================================================================
+Waiting for locked rows
+================================================================================
+
+UPDATE t SET a = 1 WHERE b = 2 WAIT 10 SECONDS RETURNING a INTO :a;
+UPDATE t SET a = 1 NOWAIT;
+DELETE FROM t WHERE b = 2 WAIT FOREVER;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (sql_statement_update
+      (kw_update)
+      (referenced_element
+        ref_name: (identifier))
+      (update_set_clause
+        (kw_set)
+        (update_set_clause_elements
+          left: (referenced_element
+            ref_name: (identifier))
+          right: (expression
+            (number))))
+      (where_clause
+        (kw_where)
+        (expression
+          (binary_expression
+            left: (referenced_element
+              ref_name: (identifier))
+            right: (number))))
+      (kw_wait)
+      (number)
+      (kw_seconds)
+      (kw_returning)
+      (expression
+        (referenced_element
+          ref_name: (identifier)))
+      (into_clause
+        (kw_into)
+        (referenced_element_repeat
+          (host_variable
+            (identifier))))))
+  (statement
+    (sql_statement_update
+      (kw_update)
+      (referenced_element
+        ref_name: (identifier))
+      (update_set_clause
+        (kw_set)
+        (update_set_clause_elements
+          left: (referenced_element
+            ref_name: (identifier))
+          right: (expression
+            (number))))
+      (kw_nowait)))
+  (statement
+    (sql_statement_delete
+      (kw_delete)
+      (kw_from)
+      (referenced_element
+        ref_name: (identifier))
+      (where_clause
+        (kw_where)
+        (expression
+          (binary_expression
+            left: (referenced_element
+              ref_name: (identifier))
+            right: (number))))
+      (kw_wait)
+      (kw_forever))))

@@ -1,0 +1,257 @@
+================================================================================
+Row trigger
+================================================================================
+
+create or replace trigger hr.emp_biu
+  before insert or update of salary, name on employees
+  referencing new as n old as o
+  for each row
+  follows emp_audit
+  when (n.salary > 0 and old.name is null)
+declare
+  a number;
+begin
+  :n.id := 1;
+end emp_biu;
+/
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (create_trigger
+    (create_obj
+      (kw_create)
+      (kw_or)
+      (kw_replace))
+    (kw_trigger)
+    schema_name: (identifier)
+    trigger_name: (identifier)
+    (kw_before)
+    (kw_insert)
+    (kw_or)
+    (kw_update)
+    (kw_of)
+    column: (identifier)
+    column: (identifier)
+    (kw_on)
+    (referenced_element
+      ref_name: (identifier))
+    (kw_referencing)
+    (kw_new)
+    (kw_as)
+    (identifier)
+    (kw_old)
+    (kw_as)
+    (identifier)
+    (kw_for)
+    (kw_each)
+    (kw_row)
+    (kw_follows)
+    (referenced_element
+      ref_name: (identifier))
+    (kw_when)
+    (expression
+      (binary_expression
+        left: (binary_expression
+          left: (referenced_element
+            ref_name_parent: (identifier)
+            ref_name: (identifier))
+          right: (number))
+        operator: (kw_and)
+        right: (is_expression
+          left: (referenced_element
+            ref_name_parent: (identifier)
+            ref_name: (identifier))
+          (kw_is)
+          (kw_null))))
+    (plsql_block
+      (kw_declare)
+      (item_declaration
+        name: (identifier)
+        type: (datatype
+          (kw_number)))
+      (kw_begin)
+      (statement
+        (assignment_statement
+          left: (correlation_variable
+            (identifier)
+            field_name: (identifier))
+          right: (expression
+            (number))))
+      (end_obj_named
+        (kw_end)
+        name: (identifier)))))
+
+================================================================================
+Instead of trigger
+================================================================================
+
+create trigger v_ii instead of insert on v for each row disable
+begin
+  null;
+end;
+/
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (create_trigger
+    (create_obj
+      (kw_create))
+    (kw_trigger)
+    trigger_name: (identifier)
+    (kw_instead)
+    (kw_of)
+    (kw_insert)
+    (kw_on)
+    (referenced_element
+      ref_name: (identifier))
+    (kw_for)
+    (kw_each)
+    (kw_row)
+    (kw_disable)
+    (plsql_block
+      (kw_begin)
+      (statement
+        (null_statement
+          (kw_null)))
+      (end_obj_named
+        (kw_end)))))
+
+================================================================================
+System triggers
+================================================================================
+
+create trigger t_ddl after create or drop on hr.schema
+begin
+  null;
+end;
+/
+create trigger t_logon after logon on database call log_user(1)
+/
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (create_trigger
+    (create_obj
+      (kw_create))
+    (kw_trigger)
+    trigger_name: (identifier)
+    (kw_after)
+    (kw_create)
+    (kw_or)
+    (kw_drop)
+    (kw_on)
+    schema_name: (identifier)
+    (kw_schema)
+    (plsql_block
+      (kw_begin)
+      (statement
+        (null_statement
+          (kw_null)))
+      (end_obj_named
+        (kw_end))))
+  (create_trigger
+    (create_obj
+      (kw_create))
+    (kw_trigger)
+    trigger_name: (identifier)
+    (kw_after)
+    (kw_logon)
+    (kw_on)
+    (kw_database)
+    (sql_statement_call
+      (kw_call)
+      (ref_call
+        (referenced_element
+          ref_name: (identifier))
+        (parameter
+          (parameter_element
+            (parameter_value
+              (expression
+                (number)))))))))
+
+================================================================================
+Compound trigger
+================================================================================
+
+create or replace trigger emp_c
+  for insert or delete on employees
+  compound trigger
+  g_ids t_ids;
+  before statement is
+  begin
+    g_ids.delete;
+  end before statement;
+  after each row is
+  begin
+    g_ids(1) := :new.id;
+  end after each row;
+end emp_c;
+/
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (create_trigger
+    (create_obj
+      (kw_create)
+      (kw_or)
+      (kw_replace))
+    (kw_trigger)
+    trigger_name: (identifier)
+    (kw_for)
+    (kw_insert)
+    (kw_or)
+    (kw_delete)
+    (kw_on)
+    (referenced_element
+      ref_name: (identifier))
+    (compound_trigger_block
+      (kw_compound)
+      (kw_trigger)
+      (item_declaration
+        name: (identifier)
+        type: (datatype
+          (referenced_element
+            ref_name: (identifier))))
+      (timing_point_section
+        (kw_before)
+        (kw_statement)
+        (kw_is)
+        (kw_begin)
+        (statement
+          (referenced_element
+            ref_name_parent: (identifier)
+            ref_name: (identifier)))
+        (kw_end)
+        (kw_before)
+        (kw_statement))
+      (timing_point_section
+        (kw_after)
+        (kw_each)
+        (kw_row)
+        (kw_is)
+        (kw_begin)
+        (statement
+          (assignment_statement
+            left: (ref_call
+              (referenced_element
+                ref_name: (identifier))
+              (parameter
+                (parameter_element
+                  (parameter_value
+                    (expression
+                      (number))))))
+            right: (expression
+              (correlation_variable
+                (kw_new)
+                field_name: (identifier)))))
+        (kw_end)
+        (kw_after)
+        (kw_each)
+        (kw_row))
+      (end_obj_named
+        (kw_end)
+        name: (identifier)))))

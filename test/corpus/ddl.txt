@@ -1,0 +1,818 @@
+================================================================================
+Create table
+================================================================================
+
+create table hr.employees (
+  id number generated always as identity primary key,
+  name varchar2(100 char) default 'x' not null,
+  hired date default sysdate - 1,
+  salary number constraint salary_ck check (salary > 0),
+  dept_id number references departments (id) on delete cascade,
+  yearly number as (salary * 12) virtual,
+  constraint emp_uk unique (name, dept_id) using index tablespace idx,
+  constraint emp_fk foreign key (dept_id) references departments (id) deferrable initially deferred
+) tablespace data pctfree 10 storage (initial 100K next 1M);
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (create_table
+    (create_obj
+      (kw_create))
+    (kw_table)
+    schema_name: (identifier)
+    table_name: (identifier)
+    (table_element
+      (table_column_definition
+        column_name: (identifier)
+        (datatype
+          (kw_number))
+        (identity_column
+          (kw_generated)
+          (kw_always)
+          (kw_as)
+          (kw_identity))
+        (column_constraint
+          (constraint_primary_key
+            (kw_primary)
+            (kw_key)))))
+    (table_element
+      (table_column_definition
+        column_name: (identifier)
+        (datatype
+          (kw_varchar2)
+          (number)
+          (byte_char
+            (kw_char)))
+        (column_default
+          (kw_default)
+          (expression
+            (literal_string)))
+        (column_constraint
+          (constraint_not_null
+            (kw_not)
+            (kw_null)))))
+    (table_element
+      (table_column_definition
+        column_name: (identifier)
+        (datatype
+          (kw_date))
+        (column_default
+          (kw_default)
+          (expression
+            (binary_expression
+              left: (referenced_element
+                ref_name: (identifier))
+              right: (number))))))
+    (table_element
+      (table_column_definition
+        column_name: (identifier)
+        (datatype
+          (kw_number))
+        (column_constraint
+          (kw_constraint)
+          constraint_name: (identifier)
+          (constraint_check
+            (kw_check)
+            (expression
+              (binary_expression
+                left: (referenced_element
+                  ref_name: (identifier))
+                right: (number)))))))
+    (table_element
+      (table_column_definition
+        column_name: (identifier)
+        (datatype
+          (kw_number))
+        (column_constraint
+          (constraint_references
+            (kw_references)
+            (referenced_element
+              ref_name: (identifier))
+            (identifier)
+            (kw_on)
+            (kw_delete)
+            (kw_cascade)))))
+    (table_element
+      (table_column_definition
+        column_name: (identifier)
+        (datatype
+          (kw_number))
+        (generated_column
+          (kw_as)
+          (expression
+            (binary_expression
+              left: (referenced_element
+                ref_name: (identifier))
+              right: (number)))
+          (kw_virtual))))
+    (table_element
+      (table_constraint
+        (table_constraint_unique
+          (kw_constraint)
+          constraint_name: (identifier)
+          (kw_unique)
+          column_name: (identifier)
+          column_name: (identifier))
+        (kw_using)
+        (kw_index)
+        (ddl_options
+          (identifier)
+          (identifier))))
+    (table_element
+      (table_constraint
+        (table_constraint_foreign_key
+          (kw_constraint)
+          constraint_name: (identifier)
+          (kw_foreign)
+          (kw_key)
+          column_name: (identifier)
+          (kw_references)
+          referenced_table: (referenced_element
+            ref_name: (identifier))
+          referenced_column: (identifier))
+        (kw_deferrable)
+        (kw_initially)
+        (kw_deferred)))
+    (table_properties
+      (table_tablespace
+        (kw_tablespace)
+        tablespace_name: (identifier))
+      (identifier)
+      (number)
+      (identifier)
+      (identifier)
+      (byte_size)
+      (identifier)
+      (byte_size))))
+
+================================================================================
+Create table as select
+================================================================================
+
+create global temporary table t on commit preserve rows as select * from employees;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (create_table
+    (create_obj
+      (kw_create))
+    (kw_global)
+    (kw_temporary)
+    (kw_table)
+    table_name: (identifier)
+    (table_properties
+      (kw_on)
+      (kw_commit)
+      (kw_preserve)
+      (kw_rows))
+    (kw_as)
+    (kw_select)
+    (select_list
+      (select_list_element
+        (kw_asterisk)))
+    (kw_from)
+    (table_list
+      (table_list_element
+        (referenced_element
+          ref_name: (identifier))))))
+
+================================================================================
+Partitions and LOB storage
+================================================================================
+
+create table t (a number, b clob)
+lob (b) store as securefile (tablespace x)
+partition by range (a) (partition p1 values less than (10), partition p2 values less than (maxvalue));
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (create_table
+    (create_obj
+      (kw_create))
+    (kw_table)
+    table_name: (identifier)
+    (table_element
+      (table_column_definition
+        column_name: (identifier)
+        (datatype
+          (kw_number))))
+    (table_element
+      (table_column_definition
+        column_name: (identifier)
+        (datatype
+          (kw_clob))))
+    (table_properties
+      (identifier)
+      (identifier)
+      (kw_store)
+      (kw_as)
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
+      (number)
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier))))
+
+================================================================================
+Views
+================================================================================
+
+create or replace force view hr.v (a, b) as select 1, 2 from dual with read only;
+create materialized view mv refresh fast on commit as select 1 a from dual;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (create_view
+    (create_obj
+      (kw_create)
+      (kw_or)
+      (kw_replace))
+    (kw_force)
+    (kw_view)
+    schema_name: (identifier)
+    view_name: (identifier)
+    column_name: (identifier)
+    column_name: (identifier)
+    (kw_as)
+    (kw_select)
+    (select_list
+      (select_list_element
+        (expression
+          (number)))
+      (select_list_element
+        (expression
+          (number))))
+    (kw_from)
+    (table_list
+      (table_list_element
+        (referenced_element
+          ref_name: (identifier))))
+    (with_read_only_clause
+      (kw_with)
+      (kw_read)
+      (kw_only)))
+  (create_materialized_view
+    (create_obj
+      (kw_create))
+    (kw_materialized)
+    (kw_view)
+    view_name: (identifier)
+    (ddl_options
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier))
+    (kw_as)
+    (kw_select)
+    (select_list
+      (select_list_element
+        (expression
+          (number))
+        alias: (identifier)))
+    (kw_from)
+    (table_list
+      (table_list_element
+        (referenced_element
+          ref_name: (identifier))))))
+
+================================================================================
+Indexes
+================================================================================
+
+create unique index i on employees (upper(name), id desc) tablespace idx;
+create index j on t (case when a > 1 then b end) local online;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (create_index
+    (create_obj
+      (kw_create))
+    (kw_unique)
+    (kw_index)
+    index_name: (referenced_element
+      ref_name: (identifier))
+    (kw_on)
+    table_name: (referenced_element
+      ref_name: (identifier))
+    (order_by_clause_element
+      (expression
+        (ref_call
+          (referenced_element
+            ref_name: (identifier))
+          (parameter
+            (parameter_element
+              (parameter_value
+                (expression
+                  (referenced_element
+                    ref_name: (identifier)))))))))
+    (order_by_clause_element
+      (expression
+        (referenced_element
+          ref_name: (identifier)))
+      (kw_desc))
+    (ddl_options
+      (identifier)
+      (identifier)))
+  (create_index
+    (create_obj
+      (kw_create))
+    (kw_index)
+    index_name: (referenced_element
+      ref_name: (identifier))
+    (kw_on)
+    table_name: (referenced_element
+      ref_name: (identifier))
+    (order_by_clause_element
+      (expression
+        (expression_base_case_search
+          (kw_case)
+          (kw_when)
+          (expression
+            (binary_expression
+              left: (referenced_element
+                ref_name: (identifier))
+              right: (number)))
+          (kw_then)
+          (expression
+            (referenced_element
+              ref_name: (identifier)))
+          (kw_end))))
+    (ddl_options
+      (identifier)
+      (identifier))))
+
+================================================================================
+Sequences
+================================================================================
+
+create sequence s start with 1 increment by -1 nocache cycle order;
+alter sequence s restart start with 5;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (create_sequence
+    (create_obj
+      (kw_create))
+    (kw_sequence)
+    (referenced_element
+      ref_name: (identifier))
+    (kw_start)
+    (kw_with)
+    (number)
+    (kw_increment)
+    (kw_by)
+    (number)
+    (kw_nocache)
+    (kw_cycle)
+    (kw_order))
+  (alter_sequence
+    (kw_alter)
+    (kw_sequence)
+    (referenced_element
+      ref_name: (identifier))
+    (kw_restart)
+    (kw_start)
+    (kw_with)
+    (number)))
+
+================================================================================
+Synonyms, directories, libraries and other objects
+================================================================================
+
+create or replace public synonym s for hr.t@remote;
+create or replace directory d as '/tmp';
+create library l as '/x.so';
+create database link l connect to u identified by p using 'tns';
+create domain d as number check (value > 0);
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (create_synonym
+    (create_obj
+      (kw_create)
+      (kw_or)
+      (kw_replace))
+    (kw_public)
+    (kw_synonym)
+    synonym_name: (referenced_element
+      ref_name: (identifier))
+    (kw_for)
+    (referenced_element
+      ref_name_parent: (identifier)
+      ref_name: (identifier)
+      (database_link
+        (identifier))))
+  (create_directory
+    (create_obj
+      (kw_create)
+      (kw_or)
+      (kw_replace))
+    (kw_directory)
+    directory_name: (identifier)
+    (kw_as)
+    (literal_string))
+  (create_library
+    (create_obj
+      (kw_create))
+    (kw_library)
+    library_name: (identifier)
+    (kw_as)
+    (literal_string))
+  (other_ddl_statement
+    (create_obj
+      (kw_create))
+    (ddl_options
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
+      (literal_string)))
+  (other_ddl_statement
+    (create_obj
+      (kw_create))
+    (ddl_options
+      (identifier)
+      (identifier))
+    (kw_as)
+    (ddl_options
+      (identifier)
+      (identifier)
+      (identifier)
+      (number))))
+
+================================================================================
+Alter table
+================================================================================
+
+alter table t add (a number, b date default sysdate not null);
+alter table t modify a varchar2(20);
+alter table t drop column a;
+alter table t add constraint c check (a > 1) enable novalidate;
+alter table t rename column a to b;
+alter table t add partition p values less than (10);
+alter table t move tablespace x;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (alter_table
+    (kw_alter)
+    (kw_table)
+    (referenced_element
+      ref_name: (identifier))
+    (kw_add)
+    (table_element
+      (table_column_definition
+        column_name: (identifier)
+        (datatype
+          (kw_number))))
+    (table_element
+      (table_column_definition
+        column_name: (identifier)
+        (datatype
+          (kw_date))
+        (column_default
+          (kw_default)
+          (expression
+            (referenced_element
+              ref_name: (identifier))))
+        (column_constraint
+          (constraint_not_null
+            (kw_not)
+            (kw_null))))))
+  (alter_table
+    (kw_alter)
+    (kw_table)
+    (referenced_element
+      ref_name: (identifier))
+    (kw_modify)
+    (table_element
+      (table_column_definition
+        column_name: (identifier)
+        (datatype
+          (kw_varchar2)
+          (number)))))
+  (alter_table
+    (kw_alter)
+    (kw_table)
+    (referenced_element
+      ref_name: (identifier))
+    (kw_drop)
+    (kw_column)
+    (identifier))
+  (alter_table
+    (kw_alter)
+    (kw_table)
+    (referenced_element
+      ref_name: (identifier))
+    (kw_add)
+    (table_element
+      (table_constraint
+        (table_constraint_check
+          (kw_constraint)
+          constraint_name: (identifier)
+          (kw_check)
+          (expression
+            (binary_expression
+              left: (referenced_element
+                ref_name: (identifier))
+              right: (number))))
+        (kw_enable)
+        (kw_novalidate))))
+  (alter_table
+    (kw_alter)
+    (kw_table)
+    (referenced_element
+      ref_name: (identifier))
+    (kw_rename)
+    (kw_column)
+    (identifier)
+    (kw_to)
+    (identifier))
+  (alter_table
+    (kw_alter)
+    (kw_table)
+    (referenced_element
+      ref_name: (identifier))
+    (kw_add)
+    (kw_partition)
+    (ddl_options
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
+      (number)))
+  (alter_table
+    (kw_alter)
+    (kw_table)
+    (referenced_element
+      ref_name: (identifier))
+    (ddl_options
+      (identifier)
+      (identifier)
+      (identifier))))
+
+================================================================================
+Alter program units
+================================================================================
+
+alter package p compile body plsql_optimize_level = 2 reuse settings;
+alter trigger t disable;
+alter type t add attribute (a number) cascade;
+alter session set nls_date_format = 'YYYY';
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (alter_package
+    (kw_alter)
+    (kw_package)
+    obj_name: (identifier)
+    (kw_compile)
+    (kw_body)
+    (compiler_parameter_clause
+      compile_parameter_name: (identifier)
+      compile_parameter_value: (number))
+    (reuse_settings
+      (kw_reuse)
+      (kw_settings)))
+  (alter_trigger
+    (kw_alter)
+    (kw_trigger)
+    trigger_name: (identifier)
+    (kw_disable))
+  (alter_type
+    (kw_alter)
+    (kw_type)
+    type_name: (identifier)
+    (alter_attribute_definition_add_modify
+      (kw_add)
+      (kw_attribute)
+      (alter_attribute_definition_attribute_datatype
+        (alter_attribute_definition_attribute_datatype_element
+          (identifier)
+          (datatype
+            (kw_number)))))
+    (dependent_handling_clause
+      (kw_cascade)))
+  (other_ddl_statement
+    (kw_alter)
+    (ddl_options
+      (identifier)
+      (identifier)
+      (identifier)
+      (literal_string))))
+
+================================================================================
+Drop
+================================================================================
+
+drop table if exists hr.t cascade constraints purge;
+drop package body p;
+drop type t force;
+drop user u cascade;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (drop_table
+    (kw_drop)
+    (kw_table)
+    (if_exists
+      (kw_if)
+      (kw_exists))
+    (referenced_element
+      ref_name_parent: (identifier)
+      ref_name: (identifier))
+    (kw_cascade)
+    (kw_constraints)
+    (kw_purge))
+  (drop_package
+    (kw_drop)
+    (kw_package)
+    (kw_body)
+    (referenced_element
+      ref_name: (identifier)))
+  (drop_type
+    (kw_drop)
+    (kw_type)
+    (referenced_element
+      ref_name: (identifier))
+    (kw_force))
+  (other_ddl_statement
+    (kw_drop)
+    (ddl_options
+      (identifier)
+      (identifier)
+      (identifier))))
+
+================================================================================
+Comments and privileges
+================================================================================
+
+comment on column hr.t.a is 'it''s';
+grant select, insert, update (a, b) on hr.t to u, public with grant option;
+grant create session to u;
+revoke all on t from u;
+truncate table t reuse storage;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (comment_statement
+    (kw_comment)
+    (kw_on)
+    (kw_column)
+    (referenced_element
+      ref_name_parent: (identifier)
+      ref_name_parent: (identifier)
+      ref_name: (identifier))
+    (kw_is)
+    (literal_string))
+  (grant_statement
+    (kw_grant)
+    (privilege
+      (identifier))
+    (privilege
+      (identifier))
+    (privilege
+      (identifier)
+      (identifier)
+      (identifier))
+    (kw_on)
+    (referenced_element
+      ref_name_parent: (identifier)
+      ref_name: (identifier))
+    (kw_to)
+    (identifier)
+    (identifier)
+    (kw_with)
+    (identifier)
+    (kw_option))
+  (grant_statement
+    (kw_grant)
+    (privilege
+      (identifier)
+      (identifier))
+    (kw_to)
+    (identifier))
+  (revoke_statement
+    (kw_revoke)
+    (privilege
+      (identifier))
+    (kw_on)
+    (referenced_element
+      ref_name: (identifier))
+    (kw_from)
+    (identifier))
+  (truncate_statement
+    (kw_truncate)
+    (kw_table)
+    (referenced_element
+      ref_name: (identifier))
+    (ddl_options
+      (identifier)
+      (identifier))))
+
+================================================================================
+Statements that end with a slash
+================================================================================
+
+create table t (a number)
+/
+insert into t values (1)
+/
+update t set a = 1 where a = 2
+/
+/
+-- division
+select a
+  /
+  b from t;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (create_table
+    (create_obj
+      (kw_create))
+    (kw_table)
+    table_name: (identifier)
+    (table_element
+      (table_column_definition
+        column_name: (identifier)
+        (datatype
+          (kw_number)))))
+  (statement
+    (sql_statement_insert
+      (kw_insert)
+      (single_table_insert
+        (kw_into)
+        (referenced_element
+          ref_name: (identifier))
+        (values_clause
+          (kw_values)
+          (expression
+            (number))))))
+  (statement
+    (sql_statement_update
+      (kw_update)
+      (referenced_element
+        ref_name: (identifier))
+      (update_set_clause
+        (kw_set)
+        (update_set_clause_elements
+          left: (referenced_element
+            ref_name: (identifier))
+          right: (expression
+            (number))))
+      (where_clause
+        (kw_where)
+        (expression
+          (binary_expression
+            left: (referenced_element
+              ref_name: (identifier))
+            right: (number))))))
+  (comment_sl)
+  (statement
+    (sql_statement_select
+      (kw_select)
+      (select_list
+        (select_list_element
+          (expression
+            (binary_expression
+              left: (referenced_element
+                ref_name: (identifier))
+              right: (referenced_element
+                ref_name: (identifier))))))
+      (kw_from)
+      (table_list
+        (table_list_element
+          (referenced_element
+            ref_name: (identifier)))))))

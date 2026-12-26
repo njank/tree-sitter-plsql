@@ -1,0 +1,1457 @@
+================================================================================
+XML elements
+================================================================================
+
+select xmlelement("emp", xmlattributes(e.id as "id"), xmlforest(e.name as "name", e.job)).getclobval() from emp e;
+select xmlelement(name "a", b), xmlagg(xmlelement("x", c) order by c).extract('/x') from t;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (sql_statement_select
+      (kw_select)
+      (select_list
+        (select_list_element
+          (expression
+            (xml_function
+              (kw_xmlelement)
+              (xml_passing_item
+                (expression
+                  (referenced_element
+                    ref_name: (identifier))))
+              (xml_passing_item
+                (expression
+                  (xml_function
+                    (kw_xmlattributes)
+                    (xml_passing_item
+                      (expression
+                        (referenced_element
+                          ref_name_parent: (identifier)
+                          ref_name: (identifier)))
+                      (kw_as)
+                      (identifier)))))
+              (xml_passing_item
+                (expression
+                  (xml_function
+                    (kw_xmlforest)
+                    (xml_passing_item
+                      (expression
+                        (referenced_element
+                          ref_name_parent: (identifier)
+                          ref_name: (identifier)))
+                      (kw_as)
+                      (identifier))
+                    (xml_passing_item
+                      (expression
+                        (referenced_element
+                          ref_name_parent: (identifier)
+                          ref_name: (identifier)))))))
+              (referenced_element
+                ref_name: (identifier))
+              (parameter)))))
+      (kw_from)
+      (table_list
+        (table_list_element
+          (referenced_element
+            ref_name: (identifier))
+          alias: (identifier)))))
+  (statement
+    (sql_statement_select
+      (kw_select)
+      (select_list
+        (select_list_element
+          (expression
+            (xml_function
+              (kw_xmlelement)
+              (kw_name)
+              (xml_passing_item
+                (expression
+                  (referenced_element
+                    ref_name: (identifier))))
+              (xml_passing_item
+                (expression
+                  (referenced_element
+                    ref_name: (identifier)))))))
+        (select_list_element
+          (expression
+            (aggregate_function_call
+              (kw_xmlagg)
+              (aggregate_function_argument
+                (expression
+                  (xml_function
+                    (kw_xmlelement)
+                    (xml_passing_item
+                      (expression
+                        (referenced_element
+                          ref_name: (identifier))))
+                    (xml_passing_item
+                      (expression
+                        (referenced_element
+                          ref_name: (identifier))))))
+                (order_by_clause
+                  (kw_order)
+                  (kw_by)
+                  (order_by_clause_element
+                    (expression
+                      (referenced_element
+                        ref_name: (identifier))))))
+              (referenced_element
+                ref_name: (identifier))
+              (parameter
+                (parameter_element
+                  (parameter_value
+                    (expression
+                      (literal_string)))))))))
+      (kw_from)
+      (table_list
+        (table_list_element
+          (referenced_element
+            ref_name: (identifier)))))))
+
+================================================================================
+XML conversions
+================================================================================
+
+select xmlserialize(content a as clob encoding 'UTF-8' indent size = 2), xmlparse(document b wellformed), xmlcast(c as number) from t;
+select xmlquery('$x/a' passing b as "x" returning content), xmlroot(a, version '1.0', standalone yes) from t where xmlexists('/a' passing b);
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (sql_statement_select
+      (kw_select)
+      (select_list
+        (select_list_element
+          (expression
+            (xml_function
+              (kw_xmlserialize)
+              (kw_content)
+              (expression
+                (referenced_element
+                  ref_name: (identifier)))
+              (kw_as)
+              (datatype
+                (kw_clob))
+              (identifier)
+              (literal_string)
+              (identifier)
+              (identifier)
+              (number))))
+        (select_list_element
+          (expression
+            (xml_function
+              (kw_xmlparse)
+              (kw_document)
+              (expression
+                (referenced_element
+                  ref_name: (identifier)))
+              (identifier))))
+        (select_list_element
+          (expression
+            (xml_function
+              (kw_xmlcast)
+              (expression
+                (referenced_element
+                  ref_name: (identifier)))
+              (kw_as)
+              (datatype
+                (kw_number))))))
+      (kw_from)
+      (table_list
+        (table_list_element
+          (referenced_element
+            ref_name: (identifier))))))
+  (statement
+    (sql_statement_select
+      (kw_select)
+      (select_list
+        (select_list_element
+          (expression
+            (xml_function
+              (kw_xmlquery)
+              (expression
+                (literal_string))
+              (kw_passing)
+              (xml_passing_item
+                (expression
+                  (referenced_element
+                    ref_name: (identifier)))
+                (kw_as)
+                (identifier))
+              (kw_returning)
+              (kw_content))))
+        (select_list_element
+          (expression
+            (xml_function
+              (kw_xmlroot)
+              (expression
+                (referenced_element
+                  ref_name: (identifier)))
+              (identifier)
+              (literal_string)
+              (identifier)
+              (identifier)))))
+      (kw_from)
+      (table_list
+        (table_list_element
+          (referenced_element
+            ref_name: (identifier))))
+      (where_clause
+        (kw_where)
+        (expression
+          (xml_function
+            (kw_xmlexists)
+            (expression
+              (literal_string))
+            (kw_passing)
+            (xml_passing_item
+              (expression
+                (referenced_element
+                  ref_name: (identifier))))))))))
+
+================================================================================
+XMLTABLE
+================================================================================
+
+select x.* from t, xmltable(
+  xmlnamespaces('urn:a' as "a", default 'urn:b'),
+  '/a/b' passing t.doc
+  columns id for ordinality, name varchar2(10) path '@name' default 'x', sub xmltype path 'sub'
+) x;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (sql_statement_select
+      (kw_select)
+      (select_list
+        (select_list_element
+          (referenced_element
+            ref_name: (identifier))
+          (qualified_asterisk)))
+      (kw_from)
+      (table_list
+        (table_list_element
+          (referenced_element
+            ref_name: (identifier)))
+        (table_list_element
+          (xmltable_expression
+            (kw_xmltable)
+            (xmlnamespaces_clause
+              (kw_xmlnamespaces)
+              (literal_string)
+              (kw_as)
+              (identifier)
+              (kw_default)
+              (literal_string))
+            (expression
+              (literal_string))
+            (kw_passing)
+            (xml_passing_item
+              (expression
+                (referenced_element
+                  ref_name_parent: (identifier)
+                  ref_name: (identifier))))
+            (kw_columns)
+            (xmltable_column
+              (identifier)
+              (kw_for)
+              (kw_ordinality))
+            (xmltable_column
+              (identifier)
+              (datatype
+                (kw_varchar2)
+                (number))
+              (kw_path)
+              (literal_string)
+              (kw_default)
+              (expression
+                (literal_string)))
+            (xmltable_column
+              (identifier)
+              (datatype
+                (kw_xmltype))
+              (kw_path)
+              (literal_string)))
+          alias: (identifier))))))
+
+================================================================================
+JSON generation
+================================================================================
+
+select json_object('a' value b, key 'c' value d format json, 'e' : f absent on null returning clob) from t;
+select json_array(a, b null on null), json_arrayagg(a order by b returning clob), json_objectagg(a value b) from t;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (sql_statement_select
+      (kw_select)
+      (select_list
+        (select_list_element
+          (expression
+            (json_function
+              (kw_json_object)
+              (json_entry
+                (expression
+                  (literal_string))
+                (kw_value)
+                (expression
+                  (referenced_element
+                    ref_name: (identifier))))
+              (json_entry
+                (kw_key)
+                (expression
+                  (literal_string))
+                (kw_value)
+                (expression
+                  (referenced_element
+                    ref_name: (identifier)))
+                (kw_format)
+                (kw_json))
+              (json_entry
+                (expression
+                  (literal_string))
+                (expression
+                  (referenced_element
+                    ref_name: (identifier))))
+              (json_on_error_clause
+                (kw_absent)
+                (kw_on)
+                (kw_null))
+              (kw_returning)
+              (datatype
+                (kw_clob))))))
+      (kw_from)
+      (table_list
+        (table_list_element
+          (referenced_element
+            ref_name: (identifier))))))
+  (statement
+    (sql_statement_select
+      (kw_select)
+      (select_list
+        (select_list_element
+          (expression
+            (json_function
+              (kw_json_array)
+              (expression
+                (referenced_element
+                  ref_name: (identifier)))
+              (expression
+                (referenced_element
+                  ref_name: (identifier)))
+              (json_on_error_clause
+                (kw_null)
+                (kw_on)
+                (kw_null)))))
+        (select_list_element
+          (expression
+            (json_function
+              (kw_json_arrayagg)
+              (expression
+                (referenced_element
+                  ref_name: (identifier)))
+              (order_by_clause
+                (kw_order)
+                (kw_by)
+                (order_by_clause_element
+                  (expression
+                    (referenced_element
+                      ref_name: (identifier)))))
+              (kw_returning)
+              (datatype
+                (kw_clob)))))
+        (select_list_element
+          (expression
+            (json_function
+              (kw_json_objectagg)
+              (json_entry
+                (expression
+                  (referenced_element
+                    ref_name: (identifier)))
+                (kw_value)
+                (expression
+                  (referenced_element
+                    ref_name: (identifier))))))))
+      (kw_from)
+      (table_list
+        (table_list_element
+          (referenced_element
+            ref_name: (identifier)))))))
+
+================================================================================
+JSON queries
+================================================================================
+
+select json_value(doc, '$.a' returning number default 0 on error null on empty), json_query(doc, '$.b' with array wrapper) from t;
+select t.doc.items[0].name, t.doc.items[*].size() from t where t.doc is json strict and json_exists(doc, '$.a?(@ > $x)' passing 1 as "x");
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (sql_statement_select
+      (kw_select)
+      (select_list
+        (select_list_element
+          (expression
+            (json_function
+              (kw_json_value)
+              (expression
+                (referenced_element
+                  ref_name: (identifier)))
+              (expression
+                (literal_string))
+              (kw_returning)
+              (datatype
+                (kw_number))
+              (json_on_error_clause
+                (kw_default)
+                (expression
+                  (number))
+                (kw_on)
+                (kw_error))
+              (json_on_error_clause
+                (kw_null)
+                (kw_on)
+                (kw_empty)))))
+        (select_list_element
+          (expression
+            (json_function
+              (kw_json_query)
+              (expression
+                (referenced_element
+                  ref_name: (identifier)))
+              (expression
+                (literal_string))
+              (kw_with)
+              (kw_array)
+              (kw_wrapper)))))
+      (kw_from)
+      (table_list
+        (table_list_element
+          (referenced_element
+            ref_name: (identifier))))))
+  (statement
+    (sql_statement_select
+      (kw_select)
+      (select_list
+        (select_list_element
+          (expression
+            (referenced_element
+              ref_name_parent: (identifier)
+              ref_name_parent: (identifier)
+              ref_name_parent: (identifier)
+              (json_subscript)
+              ref_name: (identifier))))
+        (select_list_element
+          (expression
+            (ref_call
+              (referenced_element
+                ref_name_parent: (identifier)
+                ref_name_parent: (identifier)
+                ref_name_parent: (identifier)
+                (json_subscript)
+                ref_name: (identifier))
+              (parameter)))))
+      (kw_from)
+      (table_list
+        (table_list_element
+          (referenced_element
+            ref_name: (identifier))))
+      (where_clause
+        (kw_where)
+        (expression
+          (binary_expression
+            left: (is_expression
+              left: (referenced_element
+                ref_name_parent: (identifier)
+                ref_name: (identifier))
+              (kw_is)
+              (kw_json)
+              (kw_strict))
+            operator: (kw_and)
+            right: (json_function
+              (kw_json_exists)
+              (expression
+                (referenced_element
+                  ref_name: (identifier)))
+              (expression
+                (literal_string))
+              (kw_passing)
+              (xml_passing_item
+                (expression
+                  (number))
+                (kw_as)
+                (identifier)))))))))
+
+================================================================================
+JSON_TABLE
+================================================================================
+
+select j.* from t, json_table(t.doc, '$.a[*]' error on error columns (
+  id for ordinality,
+  name varchar2(10) path '$.name' null on error,
+  has_x number exists path '$.x',
+  nested path '$.b[*]' columns (c number path '$.c')
+)) j;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (sql_statement_select
+      (kw_select)
+      (select_list
+        (select_list_element
+          (referenced_element
+            ref_name: (identifier))
+          (qualified_asterisk)))
+      (kw_from)
+      (table_list
+        (table_list_element
+          (referenced_element
+            ref_name: (identifier)))
+        (table_list_element
+          (json_table_expression
+            (kw_json_table)
+            (expression
+              (referenced_element
+                ref_name_parent: (identifier)
+                ref_name: (identifier)))
+            (expression
+              (literal_string))
+            (json_on_error_clause
+              (kw_error)
+              (kw_on)
+              (kw_error))
+            (kw_columns)
+            (json_table_column
+              (identifier)
+              (kw_for)
+              (kw_ordinality))
+            (json_table_column
+              (identifier)
+              (datatype
+                (kw_varchar2)
+                (number))
+              (kw_path)
+              (literal_string)
+              (json_on_error_clause
+                (kw_null)
+                (kw_on)
+                (kw_error)))
+            (json_table_column
+              (identifier)
+              (datatype
+                (kw_number))
+              (kw_exists)
+              (kw_path)
+              (literal_string))
+            (json_table_column
+              (kw_nested)
+              (kw_path)
+              (literal_string)
+              (kw_columns)
+              (json_table_column
+                (identifier)
+                (datatype
+                  (kw_number))
+                (kw_path)
+                (literal_string))))
+          alias: (identifier))))))
+
+================================================================================
+JSON_TRANSFORM
+================================================================================
+
+select json_transform(doc, set '$.a' = 1, remove '$.b' ignore on missing returning clob) from t;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (sql_statement_select
+      (kw_select)
+      (select_list
+        (select_list_element
+          (expression
+            (json_function
+              (kw_json_transform)
+              (expression
+                (referenced_element
+                  ref_name: (identifier)))
+              (json_transform_operation
+                operation: (identifier)
+                path: (literal_string)
+                (expression
+                  (number)))
+              (json_transform_operation
+                operation: (identifier)
+                path: (literal_string)
+                (json_on_error_clause
+                  (kw_ignore)
+                  (kw_on)
+                  (kw_missing)))
+              (kw_returning)
+              (datatype
+                (kw_clob))))))
+      (kw_from)
+      (table_list
+        (table_list_element
+          (referenced_element
+            ref_name: (identifier)))))))
+
+================================================================================
+JSON options and conditions
+================================================================================
+
+select json_mergepatch(a, b format json returning clob pretty ascii truncate null on error),
+  json_serialize(a returning varchar2(100) pretty ascii ordered),
+  json_value(a, '$.x' returning number null on mismatch (missing data, extra data) error on mismatch (type error))
+from t
+where json_equal(a, b false on error);
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (sql_statement_select
+      (kw_select)
+      (select_list
+        (select_list_element
+          (expression
+            (json_function
+              (kw_json_mergepatch)
+              (expression
+                (referenced_element
+                  ref_name: (identifier)))
+              (expression
+                (referenced_element
+                  ref_name: (identifier)))
+              (kw_format)
+              (kw_json)
+              (kw_returning)
+              (datatype
+                (kw_clob))
+              (kw_pretty)
+              (kw_ascii)
+              (kw_truncate)
+              (json_on_error_clause
+                (kw_null)
+                (kw_on)
+                (kw_error)))))
+        (select_list_element
+          (expression
+            (json_function
+              (kw_json_serialize)
+              (expression
+                (referenced_element
+                  ref_name: (identifier)))
+              (kw_returning)
+              (datatype
+                (kw_varchar2)
+                (number))
+              (kw_pretty)
+              (kw_ascii)
+              (kw_ordered))))
+        (select_list_element
+          (expression
+            (json_function
+              (kw_json_value)
+              (expression
+                (referenced_element
+                  ref_name: (identifier)))
+              (expression
+                (literal_string))
+              (kw_returning)
+              (datatype
+                (kw_number))
+              (json_on_error_clause
+                (kw_null)
+                (kw_on)
+                (kw_mismatch)
+                (kw_missing)
+                (kw_data)
+                (kw_extra)
+                (kw_data))
+              (json_on_error_clause
+                (kw_error)
+                (kw_on)
+                (kw_mismatch)
+                (kw_type)
+                (kw_error))))))
+      (kw_from)
+      (table_list
+        (table_list_element
+          (referenced_element
+            ref_name: (identifier))))
+      (where_clause
+        (kw_where)
+        (expression
+          (json_function
+            (kw_json_equal)
+            (expression
+              (referenced_element
+                ref_name: (identifier)))
+            (expression
+              (referenced_element
+                ref_name: (identifier)))
+            (json_on_error_clause
+              (kw_false)
+              (kw_on)
+              (kw_error))))))))
+
+================================================================================
+JSON_TRANSFORM operations
+================================================================================
+
+update t set doc = json_transform(doc,
+  set '$.a' = :v replace on existing create on missing null on null,
+  insert '$.b' = '[]' format json,
+  rename '$.c' with 'd',
+  keep '$.e' ignore on missing, '$.f'
+  passing 1 as "v" returning clob);
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (sql_statement_update
+      (kw_update)
+      (referenced_element
+        ref_name: (identifier))
+      (update_set_clause
+        (kw_set)
+        (update_set_clause_elements
+          left: (referenced_element
+            ref_name: (identifier))
+          right: (expression
+            (json_function
+              (kw_json_transform)
+              (expression
+                (referenced_element
+                  ref_name: (identifier)))
+              (json_transform_operation
+                operation: (identifier)
+                path: (literal_string)
+                (expression
+                  (placeholder
+                    (host_variable
+                      (identifier))))
+                (json_on_error_clause
+                  (kw_replace)
+                  (kw_on)
+                  (kw_existing))
+                (json_on_error_clause
+                  (kw_create)
+                  (kw_on)
+                  (kw_missing))
+                (json_on_error_clause
+                  (kw_null)
+                  (kw_on)
+                  (kw_null)))
+              (json_transform_operation
+                operation: (identifier)
+                path: (literal_string)
+                (expression
+                  (literal_string))
+                (kw_format)
+                (kw_json))
+              (json_transform_operation
+                operation: (identifier)
+                path: (literal_string)
+                (kw_with)
+                (literal_string))
+              (json_transform_operation
+                operation: (identifier)
+                path: (literal_string)
+                (json_on_error_clause
+                  (kw_ignore)
+                  (kw_on)
+                  (kw_missing)))
+              path: (literal_string)
+              (kw_passing)
+              (xml_passing_item
+                (expression
+                  (number))
+                (kw_as)
+                (identifier))
+              (kw_returning)
+              (datatype
+                (kw_clob)))))))))
+
+================================================================================
+JSON option words as names
+================================================================================
+
+select ascii('a'), ordered, t.existing, extra, remove(x) from t missing where missing.truncate = 1;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (sql_statement_select
+      (kw_select)
+      (select_list
+        (select_list_element
+          (expression
+            (ref_call
+              (referenced_element
+                ref_name: (identifier))
+              (parameter
+                (parameter_element
+                  (parameter_value
+                    (expression
+                      (literal_string))))))))
+        (select_list_element
+          (expression
+            (referenced_element
+              ref_name: (identifier))))
+        (select_list_element
+          (expression
+            (referenced_element
+              ref_name_parent: (identifier)
+              ref_name: (identifier))))
+        (select_list_element
+          (expression
+            (referenced_element
+              ref_name: (identifier))))
+        (select_list_element
+          (expression
+            (ref_call
+              (referenced_element
+                ref_name: (identifier))
+              (parameter
+                (parameter_element
+                  (parameter_value
+                    (expression
+                      (referenced_element
+                        ref_name: (identifier))))))))))
+      (kw_from)
+      (table_list
+        (table_list_element
+          (referenced_element
+            ref_name: (identifier))
+          alias: (identifier)))
+      (where_clause
+        (kw_where)
+        (expression
+          (binary_expression
+            left: (referenced_element
+              ref_name_parent: (identifier)
+              ref_name: (identifier))
+            right: (number)))))))
+
+================================================================================
+JSON constructors
+================================================================================
+
+SELECT JSON {'id' : d.deptno, 'name' VALUE d.dname, KEY 'loc' IS d.loc, 'active' : true} FROM dept d;
+SELECT JSON {deptno, 'boss' : {'id' : mgr}, 'range' VALUE [min_sal, max_sal], d.* ABSENT ON NULL} FROM dept d;
+SELECT JSON {'emps' : [SELECT JSON {'n' : ename} FROM emp e WHERE e.deptno = d.deptno]} FROM dept d;
+SELECT JSON {*}, JSON {}, JSON [], JSON [1, 'a', null NULL ON NULL] FROM dual;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (sql_statement_select
+      (kw_select)
+      (select_list
+        (select_list_element
+          (expression
+            (json_constructor
+              (kw_json)
+              (json_object
+                (json_entry
+                  (expression
+                    (literal_string))
+                  (expression
+                    (referenced_element
+                      ref_name_parent: (identifier)
+                      ref_name: (identifier))))
+                (json_entry
+                  (expression
+                    (literal_string))
+                  (kw_value)
+                  (expression
+                    (referenced_element
+                      ref_name_parent: (identifier)
+                      ref_name: (identifier))))
+                (json_entry
+                  (kw_key)
+                  (expression
+                    (literal_string))
+                  (kw_is)
+                  (expression
+                    (referenced_element
+                      ref_name_parent: (identifier)
+                      ref_name: (identifier))))
+                (json_entry
+                  (expression
+                    (literal_string))
+                  (expression
+                    (kw_true))))))))
+      (kw_from)
+      (table_list
+        (table_list_element
+          (referenced_element
+            ref_name: (identifier))
+          alias: (identifier)))))
+  (statement
+    (sql_statement_select
+      (kw_select)
+      (select_list
+        (select_list_element
+          (expression
+            (json_constructor
+              (kw_json)
+              (json_object
+                (json_entry
+                  (expression
+                    (referenced_element
+                      ref_name: (identifier))))
+                (json_entry
+                  (expression
+                    (literal_string))
+                  (json_object
+                    (json_entry
+                      (expression
+                        (literal_string))
+                      (expression
+                        (referenced_element
+                          ref_name: (identifier))))))
+                (json_entry
+                  (expression
+                    (literal_string))
+                  (kw_value)
+                  (json_array
+                    (expression
+                      (referenced_element
+                        ref_name: (identifier)))
+                    (expression
+                      (referenced_element
+                        ref_name: (identifier)))))
+                (json_entry
+                  (referenced_element
+                    ref_name: (identifier))
+                  (qualified_asterisk))
+                (json_on_error_clause
+                  (kw_absent)
+                  (kw_on)
+                  (kw_null)))))))
+      (kw_from)
+      (table_list
+        (table_list_element
+          (referenced_element
+            ref_name: (identifier))
+          alias: (identifier)))))
+  (statement
+    (sql_statement_select
+      (kw_select)
+      (select_list
+        (select_list_element
+          (expression
+            (json_constructor
+              (kw_json)
+              (json_object
+                (json_entry
+                  (expression
+                    (literal_string))
+                  (json_array
+                    (kw_select)
+                    (select_list
+                      (select_list_element
+                        (expression
+                          (json_constructor
+                            (kw_json)
+                            (json_object
+                              (json_entry
+                                (expression
+                                  (literal_string))
+                                (expression
+                                  (referenced_element
+                                    ref_name: (identifier)))))))))
+                    (kw_from)
+                    (table_list
+                      (table_list_element
+                        (referenced_element
+                          ref_name: (identifier))
+                        alias: (identifier)))
+                    (where_clause
+                      (kw_where)
+                      (expression
+                        (binary_expression
+                          left: (referenced_element
+                            ref_name_parent: (identifier)
+                            ref_name: (identifier))
+                          right: (referenced_element
+                            ref_name_parent: (identifier)
+                            ref_name: (identifier))))))))))))
+      (kw_from)
+      (table_list
+        (table_list_element
+          (referenced_element
+            ref_name: (identifier))
+          alias: (identifier)))))
+  (statement
+    (sql_statement_select
+      (kw_select)
+      (select_list
+        (select_list_element
+          (expression
+            (json_constructor
+              (kw_json)
+              (json_object
+                (json_entry
+                  (kw_asterisk))))))
+        (select_list_element
+          (expression
+            (json_constructor
+              (kw_json)
+              (json_object))))
+        (select_list_element
+          (expression
+            (json_constructor
+              (kw_json)
+              (json_array))))
+        (select_list_element
+          (expression
+            (json_constructor
+              (kw_json)
+              (json_array
+                (expression
+                  (number))
+                (expression
+                  (literal_string))
+                (expression
+                  (kw_null))
+                (json_on_error_clause
+                  (kw_null)
+                  (kw_on)
+                  (kw_null)))))))
+      (kw_from)
+      (table_list
+        (table_list_element
+          (referenced_element
+            ref_name: (identifier)))))))
+
+================================================================================
+JSON as a name
+================================================================================
+
+BEGIN
+  json := json(1);
+  json(2) := json.a || x.json[0].b;
+  f(json => JSON {'a' : 1}, x => json);
+  SELECT json, t.json x, json y INTO a, b, c FROM json json WHERE json IS JSON;
+END;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plsql_block
+    (kw_begin)
+    (statement
+      (assignment_statement
+        left: (referenced_element
+          ref_name: (identifier))
+        right: (expression
+          (ref_call
+            (referenced_element
+              ref_name: (identifier))
+            (parameter
+              (parameter_element
+                (parameter_value
+                  (expression
+                    (number)))))))))
+    (statement
+      (assignment_statement
+        left: (ref_call
+          (referenced_element
+            ref_name: (identifier))
+          (parameter
+            (parameter_element
+              (parameter_value
+                (expression
+                  (number))))))
+        right: (expression
+          (binary_expression
+            left: (referenced_element
+              ref_name_parent: (identifier)
+              ref_name: (identifier))
+            right: (referenced_element
+              ref_name_parent: (identifier)
+              ref_name_parent: (identifier)
+              (json_subscript)
+              ref_name: (identifier))))))
+    (statement
+      (ref_call
+        (referenced_element
+          ref_name: (identifier))
+        (parameter
+          (parameter_element
+            (parameter_name
+              (identifier))
+            (parameter_value
+              (expression
+                (json_constructor
+                  (kw_json)
+                  (json_object
+                    (json_entry
+                      (expression
+                        (literal_string))
+                      (expression
+                        (number))))))))
+          (parameter_element
+            (parameter_name
+              (identifier))
+            (parameter_value
+              (expression
+                (referenced_element
+                  ref_name: (identifier))))))))
+    (statement
+      (sql_statement_select
+        (kw_select)
+        (select_list
+          (select_list_element
+            (expression
+              (referenced_element
+                ref_name: (identifier))))
+          (select_list_element
+            (expression
+              (referenced_element
+                ref_name_parent: (identifier)
+                ref_name: (identifier)))
+            alias: (identifier))
+          (select_list_element
+            (expression
+              (referenced_element
+                ref_name: (identifier)))
+            alias: (identifier)))
+        (into_clause
+          (kw_into)
+          (referenced_element_repeat
+            (referenced_element
+              ref_name: (identifier))
+            (referenced_element
+              ref_name: (identifier))
+            (referenced_element
+              ref_name: (identifier))))
+        (kw_from)
+        (table_list
+          (table_list_element
+            (referenced_element
+              ref_name: (identifier))
+            alias: (identifier)))
+        (where_clause
+          (kw_where)
+          (expression
+            (is_expression
+              left: (referenced_element
+                ref_name: (identifier))
+              (kw_is)
+              (kw_json))))))
+    (end_obj_named
+      (kw_end))))
+
+================================================================================
+NESTED clause and paths without quotes
+================================================================================
+
+SELECT j.id, i.*
+  FROM orders j NESTED PATH doc.items[*] NULL ON ERROR COLUMNS (id, price NUMBER PATH product.price) i
+ WHERE i.id > 1;
+SELECT * FROM t NESTED doc, '$.a[*]' COLUMNS (x PATH '$.x', NESTED b[*] COLUMNS (y));
+SELECT * FROM t, JSON_TABLE(t.doc.a[*] COLUMNS (x)) AS "J";
+SELECT nested.a FROM t nested;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (sql_statement_select
+      (kw_select)
+      (select_list
+        (select_list_element
+          (expression
+            (referenced_element
+              ref_name_parent: (identifier)
+              ref_name: (identifier))))
+        (select_list_element
+          (referenced_element
+            ref_name: (identifier))
+          (qualified_asterisk)))
+      (kw_from)
+      (table_list
+        (table_list_element
+          (referenced_element
+            ref_name: (identifier))
+          alias: (identifier)
+          (nested_clause
+            (kw_nested)
+            (kw_path)
+            (referenced_element
+              ref_name_parent: (identifier)
+              ref_name: (identifier)
+              (json_subscript))
+            (json_on_error_clause
+              (kw_null)
+              (kw_on)
+              (kw_error))
+            (kw_columns)
+            (json_table_column
+              (identifier))
+            (json_table_column
+              (identifier)
+              (datatype
+                (kw_number))
+              (kw_path)
+              (referenced_element
+                ref_name_parent: (identifier)
+                ref_name: (identifier)))
+            alias: (identifier))))
+      (where_clause
+        (kw_where)
+        (expression
+          (binary_expression
+            left: (referenced_element
+              ref_name_parent: (identifier)
+              ref_name: (identifier))
+            right: (number))))))
+  (statement
+    (sql_statement_select
+      (kw_select)
+      (select_list
+        (select_list_element
+          (kw_asterisk)))
+      (kw_from)
+      (table_list
+        (table_list_element
+          (referenced_element
+            ref_name: (identifier))
+          (nested_clause
+            (kw_nested)
+            (referenced_element
+              ref_name: (identifier))
+            (literal_string)
+            (kw_columns)
+            (json_table_column
+              (identifier)
+              (kw_path)
+              (literal_string))
+            (json_table_column
+              (kw_nested)
+              (referenced_element
+                ref_name: (identifier)
+                (json_subscript))
+              (kw_columns)
+              (json_table_column
+                (identifier))))))))
+  (statement
+    (sql_statement_select
+      (kw_select)
+      (select_list
+        (select_list_element
+          (kw_asterisk)))
+      (kw_from)
+      (table_list
+        (table_list_element
+          (referenced_element
+            ref_name: (identifier)))
+        (table_list_element
+          (json_table_expression
+            (kw_json_table)
+            (expression
+              (referenced_element
+                ref_name_parent: (identifier)
+                ref_name_parent: (identifier)
+                ref_name: (identifier)
+                (json_subscript)))
+            (kw_columns)
+            (json_table_column
+              (identifier)))
+          (kw_as)
+          alias: (identifier)))))
+  (statement
+    (sql_statement_select
+      (kw_select)
+      (select_list
+        (select_list_element
+          (expression
+            (referenced_element
+              ref_name_parent: (identifier)
+              ref_name: (identifier)))))
+      (kw_from)
+      (table_list
+        (table_list_element
+          (referenced_element
+            ref_name: (identifier))
+          alias: (identifier))))))
+
+================================================================================
+IS JSON with a type or a schema
+================================================================================
+
+SELECT * FROM t
+ WHERE a IS JSON (OBJECT, ARRAY) STRICT AND b IS NOT JSON VALIDATE CAST USING '{"type" : "object"}' AND c IS JSON FORMAT OSON;
+CREATE TABLE t (a JSON (OBJECT), b JSON VALIDATE '{"type" : "array"}' NOT NULL, c VARCHAR2(10) DOMAIN email);
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (sql_statement_select
+      (kw_select)
+      (select_list
+        (select_list_element
+          (kw_asterisk)))
+      (kw_from)
+      (table_list
+        (table_list_element
+          (referenced_element
+            ref_name: (identifier))))
+      (where_clause
+        (kw_where)
+        (expression
+          (binary_expression
+            left: (binary_expression
+              left: (is_expression
+                left: (referenced_element
+                  ref_name: (identifier))
+                (kw_is)
+                (kw_json)
+                (json_type_modifier
+                  (identifier)
+                  (identifier))
+                (kw_strict))
+              operator: (kw_and)
+              right: (is_expression
+                left: (referenced_element
+                  ref_name: (identifier))
+                (kw_is)
+                (kw_not)
+                (kw_json)
+                (kw_validate)
+                (kw_cast)
+                (kw_using)
+                (literal_string)))
+            operator: (kw_and)
+            right: (is_expression
+              left: (referenced_element
+                ref_name: (identifier))
+              (kw_is)
+              (kw_json)
+              (kw_format)
+              (kw_oson)))))))
+  (create_table
+    (create_obj
+      (kw_create))
+    (kw_table)
+    table_name: (identifier)
+    (table_element
+      (table_column_definition
+        column_name: (identifier)
+        (datatype
+          (kw_json)
+          (json_type_modifier
+            (identifier)))))
+    (table_element
+      (table_column_definition
+        column_name: (identifier)
+        (datatype
+          (kw_json))
+        (kw_validate)
+        (literal_string)
+        (column_constraint
+          (constraint_not_null
+            (kw_not)
+            (kw_null)))))
+    (table_element
+      (table_column_definition
+        column_name: (identifier)
+        (datatype
+          (kw_varchar2)
+          (number))
+        (kw_domain)
+        (referenced_element
+          ref_name: (identifier))))))
+
+================================================================================
+JSON relational duality views
+================================================================================
+
+CREATE OR REPLACE JSON RELATIONAL DUALITY VIEW dept_dv AS
+SELECT JSON {'_id' : d.deptno, 'emps' : [SELECT JSON {'n' : e.ename} FROM emp e WITH INSERT UPDATE WHERE e.deptno = d.deptno]}
+  FROM dept d WITH INSERT UPDATE DELETE;
+CREATE JSON DUALITY VIEW hr.dept_dv AS dept @insert @update {_id : deptno, emps : emp [{n : ename}]};
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (create_duality_view
+    (create_obj
+      (kw_create)
+      (kw_or)
+      (kw_replace))
+    (kw_json)
+    (kw_relational)
+    (kw_duality)
+    (kw_view)
+    view_name: (identifier)
+    (kw_as)
+    (ddl_options
+      (identifier)
+      (identifier)
+      (literal_string)
+      (identifier)
+      (identifier)
+      (literal_string)
+      (identifier)
+      (identifier)
+      (literal_string)
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)))
+  (create_duality_view
+    (create_obj
+      (kw_create))
+    (kw_json)
+    (kw_duality)
+    (kw_view)
+    schema_name: (identifier)
+    view_name: (identifier)
+    (kw_as)
+    (ddl_options
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier))))

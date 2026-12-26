@@ -1,0 +1,1955 @@
+================================================================================
+Select list
+================================================================================
+
+select distinct e.*, e.name as "Name", salary * 12 annual, count(*) offset from employees e;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (sql_statement_select
+      (kw_select)
+      (kw_distinct)
+      (select_list
+        (select_list_element
+          (referenced_element
+            ref_name: (identifier))
+          (qualified_asterisk))
+        (select_list_element
+          (expression
+            (referenced_element
+              ref_name_parent: (identifier)
+              ref_name: (identifier)))
+          (kw_as)
+          alias: (identifier))
+        (select_list_element
+          (expression
+            (binary_expression
+              left: (referenced_element
+                ref_name: (identifier))
+              right: (number)))
+          alias: (identifier))
+        (select_list_element
+          (expression
+            (aggregate_function_call
+              (kw_count)
+              (aggregate_function_argument
+                (kw_asterisk))))
+          alias: (identifier)))
+      (kw_from)
+      (table_list
+        (table_list_element
+          (referenced_element
+            ref_name: (identifier))
+          alias: (identifier))))))
+
+================================================================================
+Query without FROM
+================================================================================
+
+select 1 + 1;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (sql_statement_select
+      (kw_select)
+      (select_list
+        (select_list_element
+          (expression
+            (binary_expression
+              left: (number)
+              right: (number))))))))
+
+================================================================================
+Joins
+================================================================================
+
+select 1
+from a
+  join b on a.id = b.id and b.x = 1
+  left outer join c using (id, x)
+  cross join d
+  natural full join e
+where a.y = 1;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (sql_statement_select
+      (kw_select)
+      (select_list
+        (select_list_element
+          (expression
+            (number))))
+      (kw_from)
+      (table_list
+        (table_list_element
+          (join_clause
+            (referenced_element
+              ref_name: (identifier))
+            (kw_join)
+            (referenced_element
+              ref_name: (identifier))
+            (kw_on)
+            condition: (expression
+              (binary_expression
+                left: (binary_expression
+                  left: (referenced_element
+                    ref_name_parent: (identifier)
+                    ref_name: (identifier))
+                  right: (referenced_element
+                    ref_name_parent: (identifier)
+                    ref_name: (identifier)))
+                operator: (kw_and)
+                right: (binary_expression
+                  left: (referenced_element
+                    ref_name_parent: (identifier)
+                    ref_name: (identifier))
+                  right: (number))))
+            (outer_join_type
+              (kw_left)
+              (kw_outer))
+            (kw_join)
+            (referenced_element
+              ref_name: (identifier))
+            (kw_using)
+            (identifier)
+            (identifier)
+            (kw_cross)
+            (kw_join)
+            (referenced_element
+              ref_name: (identifier))
+            (kw_natural)
+            (outer_join_type
+              (kw_full))
+            (kw_join)
+            (referenced_element
+              ref_name: (identifier)))))
+      (where_clause
+        (kw_where)
+        (expression
+          (binary_expression
+            left: (referenced_element
+              ref_name_parent: (identifier)
+              ref_name: (identifier))
+            right: (number)))))))
+
+================================================================================
+Parenthesized joins
+================================================================================
+
+select 1 from (a join b on a.id = b.id) join c on a.id = c.id;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (sql_statement_select
+      (kw_select)
+      (select_list
+        (select_list_element
+          (expression
+            (number))))
+      (kw_from)
+      (table_list
+        (table_list_element
+          (join_clause
+            (join_clause
+              (referenced_element
+                ref_name: (identifier))
+              (kw_join)
+              (referenced_element
+                ref_name: (identifier))
+              (kw_on)
+              condition: (expression
+                (binary_expression
+                  left: (referenced_element
+                    ref_name_parent: (identifier)
+                    ref_name: (identifier))
+                  right: (referenced_element
+                    ref_name_parent: (identifier)
+                    ref_name: (identifier)))))
+            (kw_join)
+            (referenced_element
+              ref_name: (identifier))
+            (kw_on)
+            condition: (expression
+              (binary_expression
+                left: (referenced_element
+                  ref_name_parent: (identifier)
+                  ref_name: (identifier))
+                right: (referenced_element
+                  ref_name_parent: (identifier)
+                  ref_name: (identifier))))))))))
+
+================================================================================
+Apply, lateral and partitioned outer join
+================================================================================
+
+select 1 from a cross apply (select * from b where b.id = a.id) outer apply f(a.x) y;
+select 1 from a, lateral (select 1 from b) c;
+select 1 from a partition by (a.x) right join b on a.y = b.y;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (sql_statement_select
+      (kw_select)
+      (select_list
+        (select_list_element
+          (expression
+            (number))))
+      (kw_from)
+      (table_list
+        (table_list_element
+          (join_clause
+            (referenced_element
+              ref_name: (identifier))
+            (kw_cross)
+            (kw_apply)
+            (inline_view
+              (kw_select)
+              (select_list
+                (select_list_element
+                  (kw_asterisk)))
+              (kw_from)
+              (table_list
+                (table_list_element
+                  (referenced_element
+                    ref_name: (identifier))))
+              (where_clause
+                (kw_where)
+                (expression
+                  (binary_expression
+                    left: (referenced_element
+                      ref_name_parent: (identifier)
+                      ref_name: (identifier))
+                    right: (referenced_element
+                      ref_name_parent: (identifier)
+                      ref_name: (identifier))))))
+            (kw_outer)
+            (kw_apply)
+            (ref_call
+              (referenced_element
+                ref_name: (identifier))
+              (parameter
+                (parameter_element
+                  (parameter_value
+                    (expression
+                      (referenced_element
+                        ref_name_parent: (identifier)
+                        ref_name: (identifier)))))))
+            alias: (identifier))))))
+  (statement
+    (sql_statement_select
+      (kw_select)
+      (select_list
+        (select_list_element
+          (expression
+            (number))))
+      (kw_from)
+      (table_list
+        (table_list_element
+          (referenced_element
+            ref_name: (identifier)))
+        (table_list_element
+          (inline_view
+            (kw_lateral)
+            (kw_select)
+            (select_list
+              (select_list_element
+                (expression
+                  (number))))
+            (kw_from)
+            (table_list
+              (table_list_element
+                (referenced_element
+                  ref_name: (identifier)))))
+          alias: (identifier)))))
+  (statement
+    (sql_statement_select
+      (kw_select)
+      (select_list
+        (select_list_element
+          (expression
+            (number))))
+      (kw_from)
+      (table_list
+        (table_list_element
+          (join_clause
+            (referenced_element
+              ref_name: (identifier))
+            (partition_by_clause
+              (kw_partition)
+              (kw_by)
+              (expression
+                (parenthesized_expression
+                  (expression
+                    (referenced_element
+                      ref_name_parent: (identifier)
+                      ref_name: (identifier))))))
+            (outer_join_type
+              (kw_right))
+            (kw_join)
+            (referenced_element
+              ref_name: (identifier))
+            (kw_on)
+            condition: (expression
+              (binary_expression
+                left: (referenced_element
+                  ref_name_parent: (identifier)
+                  ref_name: (identifier))
+                right: (referenced_element
+                  ref_name_parent: (identifier)
+                  ref_name: (identifier))))))))))
+
+================================================================================
+Outer join operator
+================================================================================
+
+select 1 from a, b, table(a.items) (+) where a.id = b.id(+) and b.x (+) = 1;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (sql_statement_select
+      (kw_select)
+      (select_list
+        (select_list_element
+          (expression
+            (number))))
+      (kw_from)
+      (table_list
+        (table_list_element
+          (referenced_element
+            ref_name: (identifier)))
+        (table_list_element
+          (referenced_element
+            ref_name: (identifier)))
+        (table_list_element
+          (table_collection_expression
+            (kw_table)
+            (expression
+              (referenced_element
+                ref_name_parent: (identifier)
+                ref_name: (identifier)))
+            (outer_join_marker))))
+      (where_clause
+        (kw_where)
+        (expression
+          (binary_expression
+            left: (binary_expression
+              left: (referenced_element
+                ref_name_parent: (identifier)
+                ref_name: (identifier))
+              right: (outer_join_column
+                (referenced_element
+                  ref_name_parent: (identifier)
+                  ref_name: (identifier))
+                (outer_join_marker)))
+            operator: (kw_and)
+            right: (binary_expression
+              left: (outer_join_column
+                (referenced_element
+                  ref_name_parent: (identifier)
+                  ref_name: (identifier))
+                (outer_join_marker))
+              right: (number))))))))
+
+================================================================================
+Table aliases that are keywords
+================================================================================
+
+select inner.id, outer.id from a inner, b outer, c log, d offset where inner.id = outer.id;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (sql_statement_select
+      (kw_select)
+      (select_list
+        (select_list_element
+          (expression
+            (referenced_element
+              ref_name_parent: (identifier)
+              ref_name: (identifier))))
+        (select_list_element
+          (expression
+            (referenced_element
+              ref_name_parent: (identifier)
+              ref_name: (identifier)))))
+      (kw_from)
+      (table_list
+        (table_list_element
+          (referenced_element
+            ref_name: (identifier))
+          alias: (identifier))
+        (table_list_element
+          (referenced_element
+            ref_name: (identifier))
+          alias: (identifier))
+        (table_list_element
+          (referenced_element
+            ref_name: (identifier))
+          alias: (identifier))
+        (table_list_element
+          (referenced_element
+            ref_name: (identifier))
+          alias: (identifier)))
+      (where_clause
+        (kw_where)
+        (expression
+          (binary_expression
+            left: (referenced_element
+              ref_name_parent: (identifier)
+              ref_name: (identifier))
+            right: (referenced_element
+              ref_name_parent: (identifier)
+              ref_name: (identifier))))))))
+
+================================================================================
+Column aliases and names that are functions
+================================================================================
+
+select rank() over (order by a) rank, sum(b) sum from t where rank = 1 and new.x = old.x;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (sql_statement_select
+      (kw_select)
+      (select_list
+        (select_list_element
+          (expression
+            (window_function
+              (kw_rank)
+              (over_clause
+                (kw_over)
+                (order_by_clause
+                  (kw_order)
+                  (kw_by)
+                  (order_by_clause_element
+                    (expression
+                      (referenced_element
+                        ref_name: (identifier))))))))
+          alias: (identifier))
+        (select_list_element
+          (expression
+            (aggregate_function_call
+              (kw_sum)
+              (aggregate_function_argument
+                (expression
+                  (referenced_element
+                    ref_name: (identifier))))))
+          alias: (identifier)))
+      (kw_from)
+      (table_list
+        (table_list_element
+          (referenced_element
+            ref_name: (identifier))))
+      (where_clause
+        (kw_where)
+        (expression
+          (binary_expression
+            left: (binary_expression
+              left: (referenced_element
+                ref_name: (identifier))
+              right: (number))
+            operator: (kw_and)
+            right: (binary_expression
+              left: (referenced_element
+                ref_name_parent: (identifier)
+                ref_name: (identifier))
+              right: (referenced_element
+                ref_name_parent: (identifier)
+                ref_name: (identifier)))))))))
+
+================================================================================
+Subqueries
+================================================================================
+
+select (select max(a) from b) m
+from (select * from c) d
+where ((select 1 from e) = 1 or d.x in (select y from f)) and exists (select 1 from g);
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (sql_statement_select
+      (kw_select)
+      (select_list
+        (select_list_element
+          (expression
+            (scalar_subquery
+              (kw_select)
+              (select_list
+                (select_list_element
+                  (expression
+                    (aggregate_function_call
+                      (kw_max)
+                      (aggregate_function_argument
+                        (expression
+                          (referenced_element
+                            ref_name: (identifier))))))))
+              (kw_from)
+              (table_list
+                (table_list_element
+                  (referenced_element
+                    ref_name: (identifier))))))
+          alias: (identifier)))
+      (kw_from)
+      (table_list
+        (table_list_element
+          (inline_view
+            (kw_select)
+            (select_list
+              (select_list_element
+                (kw_asterisk)))
+            (kw_from)
+            (table_list
+              (table_list_element
+                (referenced_element
+                  ref_name: (identifier)))))
+          alias: (identifier)))
+      (where_clause
+        (kw_where)
+        (expression
+          (binary_expression
+            left: (parenthesized_expression
+              (expression
+                (binary_expression
+                  left: (binary_expression
+                    left: (scalar_subquery
+                      (kw_select)
+                      (select_list
+                        (select_list_element
+                          (expression
+                            (number))))
+                      (kw_from)
+                      (table_list
+                        (table_list_element
+                          (referenced_element
+                            ref_name: (identifier)))))
+                    right: (number))
+                  operator: (kw_or)
+                  right: (in_expression
+                    left: (referenced_element
+                      ref_name_parent: (identifier)
+                      ref_name: (identifier))
+                    (kw_in)
+                    right: (scalar_subquery
+                      (kw_select)
+                      (select_list
+                        (select_list_element
+                          (expression
+                            (referenced_element
+                              ref_name: (identifier)))))
+                      (kw_from)
+                      (table_list
+                        (table_list_element
+                          (referenced_element
+                            ref_name: (identifier)))))))))
+            operator: (kw_and)
+            right: (exists_expression
+              (kw_exists)
+              (scalar_subquery
+                (kw_select)
+                (select_list
+                  (select_list_element
+                    (expression
+                      (number))))
+                (kw_from)
+                (table_list
+                  (table_list_element
+                    (referenced_element
+                      ref_name: (identifier))))))))))))
+
+================================================================================
+Set operations
+================================================================================
+
+select 1 from a union all select 2 from b minus select 3 from c order by 1;
+(select 1 from a) intersect (select 2 from b);
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (sql_statement_select
+      (kw_select)
+      (select_list
+        (select_list_element
+          (expression
+            (number))))
+      (kw_from)
+      (table_list
+        (table_list_element
+          (referenced_element
+            ref_name: (identifier))))
+      (set_operation
+        (kw_union)
+        (kw_all)
+        (kw_select)
+        (select_list
+          (select_list_element
+            (expression
+              (number))))
+        (kw_from)
+        (table_list
+          (table_list_element
+            (referenced_element
+              ref_name: (identifier)))))
+      (set_operation
+        (kw_minus)
+        (kw_select)
+        (select_list
+          (select_list_element
+            (expression
+              (number))))
+        (kw_from)
+        (table_list
+          (table_list_element
+            (referenced_element
+              ref_name: (identifier)))))
+      (order_by_clause
+        (kw_order)
+        (kw_by)
+        (order_by_clause_element
+          (expression
+            (number))))))
+  (statement
+    (sql_statement_select
+      (kw_select)
+      (select_list
+        (select_list_element
+          (expression
+            (number))))
+      (kw_from)
+      (table_list
+        (table_list_element
+          (referenced_element
+            ref_name: (identifier))))
+      (set_operation
+        (kw_intersect)
+        (kw_select)
+        (select_list
+          (select_list_element
+            (expression
+              (number))))
+        (kw_from)
+        (table_list
+          (table_list_element
+            (referenced_element
+              ref_name: (identifier))))))))
+
+================================================================================
+Common table expressions
+================================================================================
+
+with a as (select 1 x from dual),
+     b (n) as (select 1 from dual union all select n + 1 from b where n < 5)
+       search depth first by n set ord
+       cycle n set is_cycle to 'Y' default 'N'
+select * from a, b;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (sql_statement_select
+      (with_clause
+        (kw_with)
+        (common_table_expression
+          query_name: (identifier)
+          (kw_as)
+          (kw_select)
+          (select_list
+            (select_list_element
+              (expression
+                (number))
+              alias: (identifier)))
+          (kw_from)
+          (table_list
+            (table_list_element
+              (referenced_element
+                ref_name: (identifier)))))
+        (common_table_expression
+          query_name: (identifier)
+          (identifier)
+          (kw_as)
+          (kw_select)
+          (select_list
+            (select_list_element
+              (expression
+                (number))))
+          (kw_from)
+          (table_list
+            (table_list_element
+              (referenced_element
+                ref_name: (identifier))))
+          (set_operation
+            (kw_union)
+            (kw_all)
+            (kw_select)
+            (select_list
+              (select_list_element
+                (expression
+                  (binary_expression
+                    left: (referenced_element
+                      ref_name: (identifier))
+                    right: (number)))))
+            (kw_from)
+            (table_list
+              (table_list_element
+                (referenced_element
+                  ref_name: (identifier))))
+            (where_clause
+              (kw_where)
+              (expression
+                (binary_expression
+                  left: (referenced_element
+                    ref_name: (identifier))
+                  right: (number)))))
+          (search_clause
+            (kw_search)
+            (kw_depth)
+            (kw_first)
+            (kw_by)
+            (order_by_clause_element
+              (expression
+                (referenced_element
+                  ref_name: (identifier))))
+            (kw_set)
+            (identifier))
+          (cycle_clause
+            (kw_cycle)
+            (identifier)
+            (kw_set)
+            (identifier)
+            (kw_to)
+            (literal_string)
+            (kw_default)
+            (literal_string))))
+      (kw_select)
+      (select_list
+        (select_list_element
+          (kw_asterisk)))
+      (kw_from)
+      (table_list
+        (table_list_element
+          (referenced_element
+            ref_name: (identifier)))
+        (table_list_element
+          (referenced_element
+            ref_name: (identifier)))))))
+
+================================================================================
+PL/SQL in the WITH clause
+================================================================================
+
+with function f(x number) return number is begin return x; end;
+select f(1) from dual;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (sql_statement_select
+      (with_clause
+        (kw_with)
+        (function_definition
+          (kw_function)
+          fnc_name: (identifier)
+          (parameter_declaration
+            (parameter_declaration_element
+              name: (identifier)
+              type: (datatype
+                (kw_number))))
+          (return_declaration
+            (kw_return)
+            type: (datatype
+              (kw_number)))
+          (kw_is)
+          (body
+            (kw_begin)
+            (statement
+              (return_statement
+                (kw_return)
+                (expression
+                  (referenced_element
+                    ref_name: (identifier)))))
+            (end_obj_named
+              (kw_end)))))
+      (kw_select)
+      (select_list
+        (select_list_element
+          (expression
+            (ref_call
+              (referenced_element
+                ref_name: (identifier))
+              (parameter
+                (parameter_element
+                  (parameter_value
+                    (expression
+                      (number)))))))))
+      (kw_from)
+      (table_list
+        (table_list_element
+          (referenced_element
+            ref_name: (identifier)))))))
+
+================================================================================
+Hierarchical query
+================================================================================
+
+select level, connect_by_root id, prior name, sys_connect_by_path(name, '/')
+from t
+start with parent_id is null
+connect by nocycle prior id = parent_id and level < 5
+order siblings by name;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (sql_statement_select
+      (kw_select)
+      (select_list
+        (select_list_element
+          (expression
+            (referenced_element
+              ref_name: (identifier))))
+        (select_list_element
+          (expression
+            (unary_expression
+              operator: (kw_connect_by_root)
+              operand: (referenced_element
+                ref_name: (identifier)))))
+        (select_list_element
+          (expression
+            (unary_expression
+              operator: (kw_prior)
+              operand: (referenced_element
+                ref_name: (identifier)))))
+        (select_list_element
+          (expression
+            (ref_call
+              (referenced_element
+                ref_name: (identifier))
+              (parameter
+                (parameter_element
+                  (parameter_value
+                    (expression
+                      (referenced_element
+                        ref_name: (identifier)))))
+                (parameter_element
+                  (parameter_value
+                    (expression
+                      (literal_string)))))))))
+      (kw_from)
+      (table_list
+        (table_list_element
+          (referenced_element
+            ref_name: (identifier))))
+      (hierarchical_query_clause
+        (kw_start)
+        (kw_with)
+        (expression
+          (is_expression
+            left: (referenced_element
+              ref_name: (identifier))
+            (kw_is)
+            (kw_null)))
+        (kw_connect)
+        (kw_by)
+        (kw_nocycle)
+        (expression
+          (binary_expression
+            left: (binary_expression
+              left: (unary_expression
+                operator: (kw_prior)
+                operand: (referenced_element
+                  ref_name: (identifier)))
+              right: (referenced_element
+                ref_name: (identifier)))
+            operator: (kw_and)
+            right: (binary_expression
+              left: (referenced_element
+                ref_name: (identifier))
+              right: (number)))))
+      (order_by_clause
+        (kw_order)
+        (kw_siblings)
+        (kw_by)
+        (order_by_clause_element
+          (expression
+            (referenced_element
+              ref_name: (identifier))))))))
+
+================================================================================
+Grouping
+================================================================================
+
+select a, count(distinct b), grouping(a) from t group by rollup(a, b), grouping sets ((a, b), a, ()) having count(*) > 1;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (sql_statement_select
+      (kw_select)
+      (select_list
+        (select_list_element
+          (expression
+            (referenced_element
+              ref_name: (identifier))))
+        (select_list_element
+          (expression
+            (aggregate_function_call
+              (kw_count)
+              (aggregate_function_argument
+                (kw_distinct)
+                (expression
+                  (referenced_element
+                    ref_name: (identifier)))))))
+        (select_list_element
+          (expression
+            (ref_call
+              (referenced_element
+                ref_name: (identifier))
+              (parameter
+                (parameter_element
+                  (parameter_value
+                    (expression
+                      (referenced_element
+                        ref_name: (identifier))))))))))
+      (kw_from)
+      (table_list
+        (table_list_element
+          (referenced_element
+            ref_name: (identifier))))
+      (group_by_clause
+        (kw_group)
+        (kw_by)
+        (expression
+          (ref_call
+            (referenced_element
+              ref_name: (identifier))
+            (parameter
+              (parameter_element
+                (parameter_value
+                  (expression
+                    (referenced_element
+                      ref_name: (identifier)))))
+              (parameter_element
+                (parameter_value
+                  (expression
+                    (referenced_element
+                      ref_name: (identifier))))))))
+        (grouping_sets_clause
+          (kw_grouping)
+          (kw_sets)
+          (expression
+            (expression_list
+              (expression
+                (referenced_element
+                  ref_name: (identifier)))
+              (expression
+                (referenced_element
+                  ref_name: (identifier)))))
+          (expression
+            (referenced_element
+              ref_name: (identifier)))))
+      (having_clause
+        (kw_having)
+        (expression
+          (binary_expression
+            left: (aggregate_function_call
+              (kw_count)
+              (aggregate_function_argument
+                (kw_asterisk)))
+            right: (number)))))))
+
+================================================================================
+Analytic functions
+================================================================================
+
+select row_number() over (partition by a order by b desc nulls last),
+  sum(x) over (order by b rows between unbounded preceding and current row),
+  first_value(x ignore nulls) over w,
+  last_value(x) respect nulls over (order by b range 5 preceding),
+  max(x) keep (dense_rank last order by b) over (partition by c)
+from t
+window w as (partition by a order by b);
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (sql_statement_select
+      (kw_select)
+      (select_list
+        (select_list_element
+          (expression
+            (window_function
+              (kw_row_number)
+              (over_clause
+                (kw_over)
+                (partition_by_clause
+                  (kw_partition)
+                  (kw_by)
+                  (expression
+                    (referenced_element
+                      ref_name: (identifier))))
+                (order_by_clause
+                  (kw_order)
+                  (kw_by)
+                  (order_by_clause_element
+                    (expression
+                      (referenced_element
+                        ref_name: (identifier)))
+                    (kw_desc)
+                    (kw_nulls)
+                    (kw_last)))))))
+        (select_list_element
+          (expression
+            (aggregate_function_call
+              (kw_sum)
+              (aggregate_function_argument
+                (expression
+                  (referenced_element
+                    ref_name: (identifier))))
+              (over_clause
+                (kw_over)
+                (order_by_clause
+                  (kw_order)
+                  (kw_by)
+                  (order_by_clause_element
+                    (expression
+                      (referenced_element
+                        ref_name: (identifier)))))
+                (windowing_clause
+                  (kw_rows)
+                  (kw_between)
+                  (kw_unbounded)
+                  (kw_preceding)
+                  (kw_and)
+                  (kw_current)
+                  (kw_row))))))
+        (select_list_element
+          (expression
+            (ref_call
+              (referenced_element
+                ref_name: (identifier))
+              (parameter
+                (parameter_element
+                  (parameter_value
+                    (expression
+                      (referenced_element
+                        ref_name: (identifier)))
+                    (nulls_treatment_clause
+                      (kw_ignore)
+                      (kw_nulls)))))
+              (over_clause
+                (kw_over)
+                window_name: (identifier)))))
+        (select_list_element
+          (expression
+            (ref_call
+              (referenced_element
+                ref_name: (identifier))
+              (parameter
+                (parameter_element
+                  (parameter_value
+                    (expression
+                      (referenced_element
+                        ref_name: (identifier))))))
+              (nulls_treatment_clause
+                (kw_respect)
+                (kw_nulls))
+              (over_clause
+                (kw_over)
+                (order_by_clause
+                  (kw_order)
+                  (kw_by)
+                  (order_by_clause_element
+                    (expression
+                      (referenced_element
+                        ref_name: (identifier)))))
+                (windowing_clause
+                  (kw_range)
+                  (expression
+                    (number))
+                  (kw_preceding))))))
+        (select_list_element
+          (expression
+            (aggregate_function_call
+              (kw_max)
+              (aggregate_function_argument
+                (expression
+                  (referenced_element
+                    ref_name: (identifier))))
+              (keep_clause
+                (kw_keep)
+                (kw_dense_rank)
+                (kw_last)
+                (order_by_clause
+                  (kw_order)
+                  (kw_by)
+                  (order_by_clause_element
+                    (expression
+                      (referenced_element
+                        ref_name: (identifier))))))
+              (over_clause
+                (kw_over)
+                (partition_by_clause
+                  (kw_partition)
+                  (kw_by)
+                  (expression
+                    (referenced_element
+                      ref_name: (identifier)))))))))
+      (kw_from)
+      (table_list
+        (table_list_element
+          (referenced_element
+            ref_name: (identifier))))
+      (window_clause
+        (kw_window)
+        (window_definition
+          window_name: (identifier)
+          (kw_as)
+          (partition_by_clause
+            (kw_partition)
+            (kw_by)
+            (expression
+              (referenced_element
+                ref_name: (identifier))))
+          (order_by_clause
+            (kw_order)
+            (kw_by)
+            (order_by_clause_element
+              (expression
+                (referenced_element
+                  ref_name: (identifier))))))))))
+
+================================================================================
+LISTAGG and WITHIN GROUP
+================================================================================
+
+select listagg(distinct a, ', ' on overflow truncate '...' with count) within group (order by a) over (partition by b),
+  percentile_cont(0.5) within group (order by x),
+  count(*) filter (where x > 1)
+from t;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (sql_statement_select
+      (kw_select)
+      (select_list
+        (select_list_element
+          (expression
+            (aggregate_function_call
+              (kw_listagg)
+              (aggregate_function_argument
+                (kw_distinct)
+                (expression
+                  (referenced_element
+                    ref_name: (identifier)))
+                (expression
+                  (literal_string))
+                (listagg_overflow_clause
+                  (kw_on)
+                  (kw_overflow)
+                  (kw_truncate)
+                  (expression
+                    (literal_string))
+                  (kw_with)
+                  (kw_count)))
+              (within_group_clause
+                (kw_within)
+                (kw_group)
+                (order_by_clause
+                  (kw_order)
+                  (kw_by)
+                  (order_by_clause_element
+                    (expression
+                      (referenced_element
+                        ref_name: (identifier))))))
+              (over_clause
+                (kw_over)
+                (partition_by_clause
+                  (kw_partition)
+                  (kw_by)
+                  (expression
+                    (referenced_element
+                      ref_name: (identifier))))))))
+        (select_list_element
+          (expression
+            (ref_call
+              (referenced_element
+                ref_name: (identifier))
+              (parameter
+                (parameter_element
+                  (parameter_value
+                    (expression
+                      (float)))))
+              (within_group_clause
+                (kw_within)
+                (kw_group)
+                (order_by_clause
+                  (kw_order)
+                  (kw_by)
+                  (order_by_clause_element
+                    (expression
+                      (referenced_element
+                        ref_name: (identifier)))))))))
+        (select_list_element
+          (expression
+            (aggregate_function_call
+              (kw_count)
+              (aggregate_function_argument
+                (kw_asterisk))
+              (filter_clause
+                (kw_filter)
+                (where_clause
+                  (kw_where)
+                  (expression
+                    (binary_expression
+                      left: (referenced_element
+                        ref_name: (identifier))
+                      right: (number)))))))))
+      (kw_from)
+      (table_list
+        (table_list_element
+          (referenced_element
+            ref_name: (identifier)))))))
+
+================================================================================
+Pivot and unpivot
+================================================================================
+
+select * from t pivot (sum(x) as s, count(*) for m in ('JAN' as jan, 'FEB' feb)) p;
+select * from t unpivot include nulls (v for m in (jan as 'JAN', feb as 'FEB'));
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (sql_statement_select
+      (kw_select)
+      (select_list
+        (select_list_element
+          (kw_asterisk)))
+      (kw_from)
+      (table_list
+        (table_list_element
+          (referenced_element
+            ref_name: (identifier))
+          (pivot_clause
+            (kw_pivot)
+            (expression
+              (aggregate_function_call
+                (kw_sum)
+                (aggregate_function_argument
+                  (expression
+                    (referenced_element
+                      ref_name: (identifier))))))
+            (kw_as)
+            alias: (identifier)
+            (expression
+              (aggregate_function_call
+                (kw_count)
+                (aggregate_function_argument
+                  (kw_asterisk))))
+            (kw_for)
+            (identifier)
+            (kw_in)
+            (expression
+              (literal_string))
+            (kw_as)
+            alias: (identifier)
+            (expression
+              (literal_string))
+            alias: (identifier))
+          alias: (identifier)))))
+  (statement
+    (sql_statement_select
+      (kw_select)
+      (select_list
+        (select_list_element
+          (kw_asterisk)))
+      (kw_from)
+      (table_list
+        (table_list_element
+          (referenced_element
+            ref_name: (identifier))
+          (unpivot_clause
+            (kw_unpivot)
+            (kw_include)
+            (kw_nulls)
+            (identifier)
+            (kw_for)
+            (identifier)
+            (kw_in)
+            (unpivot_column
+              (identifier)
+              (kw_as)
+              (literal_string))
+            (unpivot_column
+              (identifier)
+              (kw_as)
+              (literal_string))))))))
+
+================================================================================
+Flashback, sample and partitions
+================================================================================
+
+select * from a as of timestamp sysdate - 1 x, b versions between scn minvalue and maxvalue, c sample (10) seed (1), d partition (p1) e;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (sql_statement_select
+      (kw_select)
+      (select_list
+        (select_list_element
+          (kw_asterisk)))
+      (kw_from)
+      (table_list
+        (table_list_element
+          (referenced_element
+            ref_name: (identifier))
+          (flashback_query_clause
+            (kw_as)
+            (kw_of)
+            (kw_timestamp)
+            (binary_expression
+              left: (referenced_element
+                ref_name: (identifier))
+              right: (number)))
+          alias: (identifier))
+        (table_list_element
+          (referenced_element
+            ref_name: (identifier))
+          (flashback_query_clause
+            (kw_versions)
+            (kw_between)
+            (kw_scn)
+            (referenced_element
+              ref_name: (identifier))
+            (kw_and)
+            (referenced_element
+              ref_name: (identifier))))
+        (table_list_element
+          (referenced_element
+            ref_name: (identifier))
+          (sample_clause
+            (kw_sample)
+            (expression
+              (number))
+            (kw_seed)
+            (expression
+              (number))))
+        (table_list_element
+          (referenced_element
+            ref_name: (identifier))
+          (kw_partition)
+          (expression
+            (referenced_element
+              ref_name: (identifier)))
+          alias: (identifier))))))
+
+================================================================================
+Row limiting
+================================================================================
+
+select * from t order by a offset 5 rows fetch next 10 percent rows with ties;
+select * from t fetch first row only;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (sql_statement_select
+      (kw_select)
+      (select_list
+        (select_list_element
+          (kw_asterisk)))
+      (kw_from)
+      (table_list
+        (table_list_element
+          (referenced_element
+            ref_name: (identifier))))
+      (order_by_clause
+        (kw_order)
+        (kw_by)
+        (order_by_clause_element
+          (expression
+            (referenced_element
+              ref_name: (identifier)))))
+      (row_limiting_clause
+        (row_limiting_clause_offset
+          (kw_offset)
+          (expression
+            (number))
+          (kw_rows))
+        (row_limiting_clause_fetch
+          (kw_fetch)
+          (kw_next)
+          (expression
+            (number))
+          (kw_percent)
+          (kw_rows)
+          (kw_with)
+          (kw_ties)))))
+  (statement
+    (sql_statement_select
+      (kw_select)
+      (select_list
+        (select_list_element
+          (kw_asterisk)))
+      (kw_from)
+      (table_list
+        (table_list_element
+          (referenced_element
+            ref_name: (identifier))))
+      (row_limiting_clause
+        (row_limiting_clause_fetch
+          (kw_fetch)
+          (kw_first)
+          (kw_row)
+          (kw_only))))))
+
+================================================================================
+For update
+================================================================================
+
+select * from a, b for update of a.x, b.y wait 5;
+select * from a for update skip locked;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (sql_statement_select
+      (kw_select)
+      (select_list
+        (select_list_element
+          (kw_asterisk)))
+      (kw_from)
+      (table_list
+        (table_list_element
+          (referenced_element
+            ref_name: (identifier)))
+        (table_list_element
+          (referenced_element
+            ref_name: (identifier))))
+      (for_update_clause
+        (kw_for)
+        (kw_update)
+        (for_update_clause_of
+          (kw_of)
+          (referenced_element
+            ref_name_parent: (identifier)
+            ref_name: (identifier))
+          (referenced_element
+            ref_name_parent: (identifier)
+            ref_name: (identifier)))
+        (for_update_clause_extension
+          (kw_wait)
+          (expression
+            (number))))))
+  (statement
+    (sql_statement_select
+      (kw_select)
+      (select_list
+        (select_list_element
+          (kw_asterisk)))
+      (kw_from)
+      (table_list
+        (table_list_element
+          (referenced_element
+            ref_name: (identifier))))
+      (for_update_clause
+        (kw_for)
+        (kw_update)
+        (for_update_clause_extension
+          (kw_skip)
+          (kw_locked))))))
+
+================================================================================
+Database links
+================================================================================
+
+select seq.nextval@remote from hr.employees@remote.example.com e;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (sql_statement_select
+      (kw_select)
+      (select_list
+        (select_list_element
+          (expression
+            (referenced_element
+              ref_name_parent: (identifier)
+              ref_name: (identifier)
+              (database_link
+                (identifier))))))
+      (kw_from)
+      (table_list
+        (table_list_element
+          (referenced_element
+            ref_name_parent: (identifier)
+            ref_name: (identifier)
+            (database_link
+              (identifier)
+              (identifier)
+              (identifier)))
+          alias: (identifier))))))
+
+================================================================================
+Collections as tables
+================================================================================
+
+select value(p), p.name, t.column_value from people p, table(f(1)) t, table(select x from y) u;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (sql_statement_select
+      (kw_select)
+      (select_list
+        (select_list_element
+          (expression
+            (ref_call
+              (referenced_element
+                ref_name: (identifier))
+              (parameter
+                (parameter_element
+                  (parameter_value
+                    (expression
+                      (referenced_element
+                        ref_name: (identifier)))))))))
+        (select_list_element
+          (expression
+            (referenced_element
+              ref_name_parent: (identifier)
+              ref_name: (identifier))))
+        (select_list_element
+          (expression
+            (referenced_element
+              ref_name_parent: (identifier)
+              ref_name: (identifier)))))
+      (kw_from)
+      (table_list
+        (table_list_element
+          (referenced_element
+            ref_name: (identifier))
+          alias: (identifier))
+        (table_list_element
+          (table_collection_expression
+            (kw_table)
+            (expression
+              (ref_call
+                (referenced_element
+                  ref_name: (identifier))
+                (parameter
+                  (parameter_element
+                    (parameter_value
+                      (expression
+                        (number))))))))
+          alias: (identifier))
+        (table_list_element
+          (table_collection_expression
+            (kw_table)
+            (kw_select)
+            (select_list
+              (select_list_element
+                (expression
+                  (referenced_element
+                    ref_name: (identifier)))))
+            (kw_from)
+            (table_list
+              (table_list_element
+                (referenced_element
+                  ref_name: (identifier)))))
+          alias: (identifier))))))
+
+================================================================================
+Row pattern matching and model
+================================================================================
+
+select * from t match_recognize (partition by a order by b measures x.c as c pattern (x+ y{2,3}) define x as c > 1) m;
+select a, b from t model dimension by (a) measures (b) rules (b[1] = b[2] + 1);
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (sql_statement_select
+      (kw_select)
+      (select_list
+        (select_list_element
+          (kw_asterisk)))
+      (kw_from)
+      (table_list
+        (table_list_element
+          (referenced_element
+            ref_name: (identifier))
+          (match_recognize_clause
+            (kw_match_recognize)
+            (identifier)
+            (identifier)
+            (identifier)
+            (identifier)
+            (identifier)
+            (identifier)
+            (identifier)
+            (identifier)
+            (identifier)
+            (identifier)
+            (identifier)
+            (identifier)
+            (identifier)
+            (identifier)
+            (number)
+            (number)
+            (identifier)
+            (identifier)
+            (identifier)
+            (identifier)
+            (number))
+          alias: (identifier)))))
+  (statement
+    (sql_statement_select
+      (kw_select)
+      (select_list
+        (select_list_element
+          (expression
+            (referenced_element
+              ref_name: (identifier))))
+        (select_list_element
+          (expression
+            (referenced_element
+              ref_name: (identifier)))))
+      (kw_from)
+      (table_list
+        (table_list_element
+          (referenced_element
+            ref_name: (identifier))))
+      (model_clause
+        (kw_model)
+        (identifier)
+        (identifier)
+        (identifier)
+        (identifier)
+        (identifier)
+        (identifier)
+        (identifier)
+        (number)
+        (identifier)
+        (number)
+        (number)))))
+
+================================================================================
+Select into
+================================================================================
+
+begin
+  select a, b into x, rec.y from t;
+  select a bulk collect into tab from t;
+end;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plsql_block
+    (kw_begin)
+    (statement
+      (sql_statement_select
+        (kw_select)
+        (select_list
+          (select_list_element
+            (expression
+              (referenced_element
+                ref_name: (identifier))))
+          (select_list_element
+            (expression
+              (referenced_element
+                ref_name: (identifier)))))
+        (into_clause
+          (kw_into)
+          (referenced_element_repeat
+            (referenced_element
+              ref_name: (identifier))
+            (referenced_element
+              ref_name_parent: (identifier)
+              ref_name: (identifier))))
+        (kw_from)
+        (table_list
+          (table_list_element
+            (referenced_element
+              ref_name: (identifier))))))
+    (statement
+      (sql_statement_select
+        (kw_select)
+        (select_list
+          (select_list_element
+            (expression
+              (referenced_element
+                ref_name: (identifier)))))
+        (bulk_collect_into
+          (kw_bulk)
+          (kw_collect)
+          (kw_into)
+          (referenced_element_repeat
+            (referenced_element
+              ref_name: (identifier))))
+        (kw_from)
+        (table_list
+          (table_list_element
+            (referenced_element
+              ref_name: (identifier))))))
+    (end_obj_named
+      (kw_end))))
+
+================================================================================
+Analytic view with hierarchies
+================================================================================
+
+SELECT * FROM sales_av HIERARCHIES (time_hier, geo.geo_hier) av WHERE av.sales > 1;
+
+SELECT hierarchies FROM t hierarchies;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (sql_statement_select
+      (kw_select)
+      (select_list
+        (select_list_element
+          (kw_asterisk)))
+      (kw_from)
+      (table_list
+        (table_list_element
+          (referenced_element
+            ref_name: (identifier))
+          (hierarchies_clause
+            (kw_hierarchies)
+            (referenced_element
+              ref_name: (identifier))
+            (referenced_element
+              ref_name_parent: (identifier)
+              ref_name: (identifier)))
+          alias: (identifier)))
+      (where_clause
+        (kw_where)
+        (expression
+          (binary_expression
+            left: (referenced_element
+              ref_name_parent: (identifier)
+              ref_name: (identifier))
+            right: (number))))))
+  (statement
+    (sql_statement_select
+      (kw_select)
+      (select_list
+        (select_list_element
+          (expression
+            (referenced_element
+              ref_name: (identifier)))))
+      (kw_from)
+      (table_list
+        (table_list_element
+          (referenced_element
+            ref_name: (identifier))
+          alias: (identifier))))))
+
+================================================================================
+Inline external tables and analytic views
+================================================================================
+
+SELECT * FROM EXTERNAL (
+  (id NUMBER, name VARCHAR2(10)) TYPE ORACLE_LOADER DEFAULT DIRECTORY d LOCATION ('a.csv') REJECT LIMIT UNLIMITED
+) e;
+SELECT * FROM ext EXTERNAL MODIFY (LOCATION ('b.csv')) e;
+SELECT * FROM ANALYTIC VIEW (USING av HIERARCHIES (h) ADD MEASURES (m AS (LAG(s) OVER (HIERARCHY h OFFSET 1))));
+WITH v ANALYTIC VIEW AS (USING av HIERARCHIES (h)) SELECT * FROM v HIERARCHIES (h);
+SELECT external.a FROM external, analytic, t external;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (sql_statement_select
+      (kw_select)
+      (select_list
+        (select_list_element
+          (kw_asterisk)))
+      (kw_from)
+      (table_list
+        (table_list_element
+          (inline_external_table
+            (kw_external)
+            (identifier)
+            (identifier)
+            (identifier)
+            (identifier)
+            (number)
+            (identifier)
+            (identifier)
+            (identifier)
+            (identifier)
+            (identifier)
+            (identifier)
+            (literal_string)
+            (identifier)
+            (identifier)
+            (identifier))
+          alias: (identifier)))))
+  (statement
+    (sql_statement_select
+      (kw_select)
+      (select_list
+        (select_list_element
+          (kw_asterisk)))
+      (kw_from)
+      (table_list
+        (table_list_element
+          (referenced_element
+            ref_name: (identifier))
+          (external_modify_clause
+            (kw_external)
+            (kw_modify)
+            (identifier)
+            (literal_string))
+          alias: (identifier)))))
+  (statement
+    (sql_statement_select
+      (kw_select)
+      (select_list
+        (select_list_element
+          (kw_asterisk)))
+      (kw_from)
+      (table_list
+        (table_list_element
+          (inline_analytic_view
+            (kw_analytic)
+            (kw_view)
+            (identifier)
+            (identifier)
+            (identifier)
+            (identifier)
+            (identifier)
+            (identifier)
+            (identifier)
+            (identifier)
+            (identifier)
+            (identifier)
+            (identifier)
+            (identifier)
+            (identifier)
+            (identifier)
+            (number))))))
+  (statement
+    (sql_statement_select
+      (with_clause
+        (kw_with)
+        (common_table_expression
+          query_name: (identifier)
+          (kw_analytic)
+          (kw_view)
+          (kw_as)
+          (identifier)
+          (identifier)
+          (identifier)
+          (identifier)))
+      (kw_select)
+      (select_list
+        (select_list_element
+          (kw_asterisk)))
+      (kw_from)
+      (table_list
+        (table_list_element
+          (referenced_element
+            ref_name: (identifier))
+          (hierarchies_clause
+            (kw_hierarchies)
+            (referenced_element
+              ref_name: (identifier)))))))
+  (statement
+    (sql_statement_select
+      (kw_select)
+      (select_list
+        (select_list_element
+          (expression
+            (referenced_element
+              ref_name_parent: (identifier)
+              ref_name: (identifier)))))
+      (kw_from)
+      (table_list
+        (table_list_element
+          (referenced_element
+            ref_name: (identifier)))
+        (table_list_element
+          (referenced_element
+            ref_name: (identifier)))
+        (table_list_element
+          (referenced_element
+            ref_name: (identifier))
+          alias: (identifier))))))
+
+================================================================================
+Collections with THE
+================================================================================
+
+SELECT * FROM THE (SELECT items FROM orders WHERE id = 1);
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (sql_statement_select
+      (kw_select)
+      (select_list
+        (select_list_element
+          (kw_asterisk)))
+      (kw_from)
+      (table_list
+        (table_list_element
+          (table_collection_expression
+            (kw_the)
+            (kw_select)
+            (select_list
+              (select_list_element
+                (expression
+                  (referenced_element
+                    ref_name: (identifier)))))
+            (kw_from)
+            (table_list
+              (table_list_element
+                (referenced_element
+                  ref_name: (identifier))))
+            (where_clause
+              (kw_where)
+              (expression
+                (binary_expression
+                  left: (referenced_element
+                    ref_name: (identifier))
+                  right: (number))))))))))

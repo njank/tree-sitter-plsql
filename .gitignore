@@ -1,0 +1,22 @@
+# Build output of the bindings
+/build/
+/dist/
+/prebuilds/
+/target/
+/Cargo.lock
+node_modules/
+package-lock.json
+*.egg-info/
+*.whl
+.venv/
+__pycache__/
+
+# tree-sitter build
+*.wasm
+*.so
+*.dll
+*.dylib
+*.o
+*.obj
+*.exp
+*.lib

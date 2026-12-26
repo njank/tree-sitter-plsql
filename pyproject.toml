@@ -1,12 +1,49 @@
-# Python packaging for the tree-sitter-plsql bindings.
-#
-# Metadata and the C extension live in setup.py; this file only pins the
-# build backend so `pip install <repo-path>` works under PEP 517 isolation.
-# These files are consumed by codeTree's optional PL/SQL plugin:
-#     pip install /path/to/tree-sitter-plsql
-# Keep them committed — as untracked files they get wiped by checkouts.
-
 [build-system]
-# setuptools>=69 ships the Extension(depends=...) headers in the sdist.
-requires = ["setuptools>=69", "wheel"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
+
+[project]
+name = "tree-sitter-plsql"
+version = "0.1.1"
+description = "PL/SQL grammar for Tree-sitter: a fast, error-tolerant parser for Oracle PL/SQL, SQL and SQL*Plus"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Niklas Jank" }]
+keywords = ["tree-sitter", "plsql", "pl/sql", "oracle", "sql", "sqlplus", "parser", "syntax-highlighting", "static-analysis"]
+classifiers = [
+  "Intended Audience :: Developers",
+  "Programming Language :: PL/SQL",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: SQL",
+  "Topic :: Database",
+  "Topic :: Software Development :: Compilers",
+  "Topic :: Software Development :: Quality Assurance",
+  "Topic :: Text Editors",
+  "Topic :: Text Processing :: Linguistic",
+  "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://github.com/njank/tree-sitter-plsql"
+Changelog = "https://github.com/njank/tree-sitter-plsql/blob/main/CHANGELOG.md"
+Issues = "https://github.com/njank/tree-sitter-plsql/issues"
+
+[project.optional-dependencies]
+core = ["tree-sitter>=0.25"]
+
+# The C extension is declared in setup.py.
+[tool.setuptools]
+packages = ["tree_sitter_plsql", "tree_sitter_plsql.queries"]
+
+[tool.setuptools.package-dir]
+"tree_sitter_plsql" = "bindings/python/tree_sitter_plsql"
+"tree_sitter_plsql.queries" = "queries"
+
+[tool.setuptools.package-data]
+"tree_sitter_plsql" = ["*.pyi", "py.typed"]
+"tree_sitter_plsql.queries" = ["*.scm"]
+
+[tool.setuptools.exclude-package-data]
+"tree_sitter_plsql" = ["*.c"]

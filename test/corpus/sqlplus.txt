@@ -1,0 +1,149 @@
+================================================================================
+SQL*Plus commands
+================================================================================
+
+set serveroutput on size unlimited
+prompt it's a prompt; begin
+@install/tables.sql
+@@run.sql &1
+define owner = hr
+spool a_very_long_name_of_a_log_file
+whenever sqlerror exit failure rollback
+rem a remark
+begin
+  null;
+end;
+/
+show errors
+exit :rc
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (sqlplus_command)
+  (sqlplus_command)
+  (sqlplus_command)
+  (sqlplus_command)
+  (sqlplus_command)
+  (sqlplus_command)
+  (sqlplus_command)
+  (sqlplus_command)
+  (plsql_block
+    (kw_begin)
+    (statement
+      (null_statement
+        (kw_null)))
+    (end_obj_named
+      (kw_end)))
+  (sqlplus_command)
+  (sqlplus_command))
+
+================================================================================
+SET that is SQL
+================================================================================
+
+set transaction read only;
+set role none;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (sql_statement_set_transaction
+      (kw_set)
+      (kw_transaction)
+      (kw_read)
+      (kw_only)))
+  (statement
+    (sql_statement_set_transaction
+      (kw_set)
+      (kw_role)
+      (identifier))))
+
+================================================================================
+Execute
+================================================================================
+
+exec p(1);
+execute pkg.p
+exec p@remote
+exec :a := 1;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (kw_exec)
+    (ref_call
+      (referenced_element
+        ref_name: (identifier))
+      (parameter
+        (parameter_element
+          (parameter_value
+            (expression
+              (number)))))))
+  (statement
+    (kw_execute)
+    (referenced_element
+      ref_name_parent: (identifier)
+      ref_name: (identifier)))
+  (statement
+    (kw_exec)
+    (referenced_element
+      ref_name: (identifier)
+      (database_link
+        (identifier))))
+  (statement
+    (kw_exec)
+    (assignment_statement
+      left: (host_variable
+        (identifier))
+      right: (expression
+        (number)))))
+
+================================================================================
+Continued command
+================================================================================
+
+set linesize 200 -
+    pagesize 0
+select 1 from dual;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (sqlplus_command)
+  (statement
+    (sql_statement_select
+      (kw_select)
+      (select_list
+        (select_list_element
+          (expression
+            (number))))
+      (kw_from)
+      (table_list
+        (table_list_element
+          (referenced_element
+            ref_name: (identifier)))))))
+
+================================================================================
+The last statement without a terminator
+================================================================================
+
+select 1 from dual
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (sql_statement_select
+      (kw_select)
+      (select_list
+        (select_list_element
+          (expression
+            (number))))
+      (kw_from)
+      (table_list
+        (table_list_element
+          (referenced_element
+            ref_name: (identifier)))))))
